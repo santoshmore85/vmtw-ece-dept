@@ -423,6 +423,20 @@
       @page { size: A4 landscape; margin: 10mm; }
     }
 
+
+    /* P4.1 Minimal SF-v13 Parity Fixes */
+    .period-btn.other-done { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); opacity: 0.92; }
+    .period-btn.other-done span.ptime { color: var(--amber); opacity: 0.85; }
+    .period-btn.selected, .period-btn.other-done.selected { border-color: var(--primary) !important; background: var(--primary) !important; color: #fff !important; }
+    .period-btn.selected span.ptime, .period-btn.other-done.selected span.ptime { color: rgba(255,255,255,0.88) !important; }
+    .stat-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+    @media (max-width: 460px) { .stat-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stu-row-nowrap { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .stu-row-left { min-width: 0; flex: 1; }
+    .stu-row-title { font-weight: 800; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .bottom-nav-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
   </style>
 </head>
 <body>
@@ -463,21 +477,19 @@
 
   <!-- MAIN AUTHENTICATED SHELL -->
   <div id="app-shell" class="hidden">
-    <div class="app-header">
+    <div class="app-header no-print">
       <div class="header-left">
         <div class="logo-badge">ECE</div>
         <div style="min-width:0;">
           <div class="brand-title" id="hdr-title">ECE Dept Attendance</div>
-          <div class="brand-sub">
-            <span id="hdr-user">Staff</span>
-            <span id="hdr-roles"></span>
-            <span style="opacity:0.85;">DEPT-v1.0.0 • P4</span>
-          </div>
+          <div class="brand-sub"><span id="hdr-user">Staff</span> <span id="hdr-roles"></span></div>
         </div>
       </div>
-      <div style="display:flex; gap:6px; flex-shrink:0;">
-        <button type="button" class="icon-btn" title="Refresh" onclick="refreshContext(true)">↻</button>
-        <button type="button" class="icon-btn" title="Sign Out" onclick="confirmLogout()">⎋</button>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button type="button" class="icon-btn hidden" id="hdr-btn-dash" title="Dashboard &amp; OD" onclick="switchTab('dashboard')">📊</button>
+        <button type="button" class="icon-btn" id="hdr-btn-tt" title="My Timetable" onclick="openTimetableModalUI()">🕒</button>
+        <button type="button" class="icon-btn hidden" id="hdr-btn-admin" title="Admin Setup" onclick="switchTab('admin')">⚙</button>
+        <button type="button" class="icon-btn" id="hdr-btn-acct" title="Account" onclick="switchTab('account')">👤</button>
       </div>
     </div>
 
@@ -505,98 +517,81 @@
       </div>
     </div>
 
-    <!-- TAB 1: FACULTY WORKSPACE (Roll Call | Daily Summary | Physical Register) -->
+    <!-- TAB 1: TAKE ATTENDANCE (Zero-Scroll Minimal SF-v13 Layout) -->
     <div id="view-take" class="hidden">
-      <div class="sub-tabs no-print">
-        <button type="button" class="sub-tab active" id="ttab-rc" onclick="switchTakeSub('rc')">✓ Roll Call</button>
-        <button type="button" class="sub-tab" id="ttab-daily" onclick="switchTakeSub('daily')">📅 Daily Summary</button>
-        <button type="button" class="sub-tab" id="ttab-reg" onclick="switchTakeSub('reg')">📋 Physical Register</button>
+      <div class="glass-card">
+        <div class="card-hdr-row" style="margin-bottom:8px;">
+          <div class="section-head" style="margin:0;">Take Attendance</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadTakeBootstrap(true)">↻ Sync</button>
+        </div>
+        <div id="take-tt-today"></div>
+        <div id="take-sunday-warn" class="banner amber hidden">Heads up: Selected date is a Sunday.</div>
+
+        <div style="margin-bottom:8px;">
+          <label>Subject / Lab / CRT</label>
+          <select id="take-subject" onchange="onTakeSubjectChange()"></select>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Date</label>
+            <div class="date-wrap">
+              <input type="date" id="take-date" onchange="syncDateDisp('take-date'); onTakeDateChange()" onclick="openDatePicker(this)">
+              <span class="date-disp" id="disp-take-date"></span>
+            </div>
+          </div>
+          <div id="take-batch-wrap" class="hidden">
+            <label>Lab Batch</label>
+            <select id="take-batch" onchange="refreshSubmittedPeriodsUI()"></select>
+          </div>
+        </div>
+
+        <label>Select Period(s)</label>
+        <div id="take-period-grid" class="period-grid"></div>
+
+        <details style="margin-bottom:10px;">
+          <summary>More Options (Hours, Topic, Proxy, Edit)</summary>
+          <div style="margin-top:8px;">
+            <label class="chk-row" style="margin-bottom:6px;">
+              <input type="checkbox" id="chk-proxy-mode" onchange="onProxyModeToggle()"> Taking Proxy / Swap for another faculty
+            </label>
+            <div id="proxy-reason-wrap" class="hidden" style="margin-bottom:7px;">
+              <label>Proxy / Swap Reason (Required)</label>
+              <input type="text" id="inp-proxy-reason" placeholder="e.g., Covering for Mr. X on leave">
+            </div>
+            <div class="grid-2 stack-sm">
+              <div>
+                <label>Counting Hours</label>
+                <select id="take-hours"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option><option value="4">4 hrs</option></select>
+              </div>
+              <div>
+                <label>Topic Taught (Optional)</label>
+                <input type="text" id="take-topic" placeholder="Optional topic">
+              </div>
+            </div>
+            <label class="chk-row"><input type="checkbox" id="take-allow-edit"> Edit already-submitted attendance</label>
+            <label class="chk-row hidden" id="take-ex-edit-row"><input type="checkbox" id="take-ex-edit"> HOD/Admin Exception Edit (requires reason)</label>
+          </div>
+        </details>
+
+        <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
       </div>
+    </div>
 
-      <!-- SUB-PANE 1A: COMPACT ROLL CALL SETUP -->
-      <div id="tpane-rc">
-        <div class="glass-card">
-          <div class="card-hdr-row" style="margin-bottom:7px;">
-            <div class="section-head" style="margin:0;">Take Attendance</div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadTakeBootstrap(true)">↻ Sync</button>
-          </div>
-          <div id="take-tt-today"></div>
-          <div id="take-sunday-warn" class="banner amber hidden">Heads up: Selected date is a Sunday.</div>
-
-          <div style="margin-bottom:7px;">
-            <label>Subject / Lab / CRT</label>
-            <select id="take-subject" onchange="onTakeSubjectChange()"></select>
-          </div>
-          <div class="grid-2" style="margin-bottom:7px;">
-            <div>
-              <label>Date (DD/MM/YYYY)</label>
-              <div class="date-wrap">
-                <input type="date" id="take-date" onchange="syncDateDisp('take-date'); onTakeDateChange()" onclick="openDatePicker(this)">
-                <span class="date-disp" id="disp-take-date"></span>
-              </div>
-            </div>
-            <div id="take-batch-wrap" class="hidden">
-              <label>Lab Batch</label>
-              <select id="take-batch" onchange="refreshSubmittedPeriodsUI()"></select>
-            </div>
-          </div>
-
-          <label>Select Period(s) <span style="font-weight:500; text-transform:none;">(Tap multiple for Labs)</span></label>
-          <div id="take-period-grid" class="period-grid"></div>
-
-          <details style="margin-bottom:9px;">
-            <summary>More Options (Proxy / Hours / Topic / Edit)</summary>
-            <div style="margin-top:8px;">
-              <label class="chk-row" style="margin-bottom:6px;">
-                <input type="checkbox" id="chk-proxy-mode" onchange="onProxyModeToggle()"> Taking Proxy / Swap for another faculty
-              </label>
-              <div id="proxy-reason-wrap" class="hidden" style="margin-bottom:7px;">
-                <label>Proxy / Swap Reason (Required)</label>
-                <input type="text" id="inp-proxy-reason" placeholder="e.g., Covering for Mr. X on leave">
-              </div>
-              <div class="grid-2 stack-sm">
-                <div>
-                  <label>Counting Hours</label>
-                  <select id="take-hours"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option><option value="4">4 hrs</option></select>
-                </div>
-                <div>
-                  <label>Topic Taught (Optional)</label>
-                  <input type="text" id="take-topic" placeholder="e.g., Unit 3 — AM Demodulation">
-                </div>
-              </div>
-              <label class="chk-row"><input type="checkbox" id="take-allow-edit"> Edit already-submitted attendance</label>
-              <label class="chk-row hidden" id="take-ex-edit-row"><input type="checkbox" id="take-ex-edit"> HOD/Admin Exception Edit (requires reason)</label>
-            </div>
-          </details>
-
-          <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
-        </div>
-
-        <div class="glass-card" style="padding:10px 12px;">
-          <details id="take-weekly-tt-det" style="border:none; padding:0; background:transparent;">
-            <summary style="font-size:0.84rem; color:var(--text);">📅 My Weekly Timetable (Mon–Sat) — Tap to Auto-Fill</summary>
-            <div id="take-weekly-tt-body" class="table-wrap" style="margin-top:8px;"></div>
-          </details>
-        </div>
-
-        <div class="glass-card" style="padding:10px 12px;">
-          <details id="take-recent-det" style="border:none; padding:0; background:transparent;" ontoggle="if(this.open) loadRecentSessionsUI()">
-            <summary style="font-size:0.84rem; color:var(--text);">🕒 My Recent Submissions &amp; Subject Stats</summary>
-            <div style="margin-top:8px; margin-bottom:8px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openMySubjectStatsUI()">📊 View My Subject Stats &amp; Topics</button>
-            </div>
-            <div id="take-recent-list"><div style="font-size:0.78rem; color:var(--muted);">Expand to load…</div></div>
-          </details>
-        </div>
+    <!-- TAB 2: DAILY SUMMARY & TIMETABLE (SF-v13 Parity) -->
+    <div id="view-daily" class="hidden no-print">
+      <div class="sub-tabs" style="display:grid; grid-template-columns:1fr 1fr;">
+        <button type="button" class="sub-tab active" id="dsub-sum" onclick="switchDailySubUI('sum')">Daily Summary</button>
+        <button type="button" class="sub-tab" id="dsub-tt" onclick="switchDailySubUI('tt')">My Timetable</button>
       </div>
-
-      <!-- SUB-PANE 1B: FACULTY DAILY SUMMARY (SF-v13 Parity) -->
-      <div id="tpane-daily" class="hidden">
+      <div id="dpane-daily-sum">
         <div class="glass-card">
-          <div class="section-head">Daily Summary</div>
-          <div class="grid-2 stack-sm">
+          <div class="card-hdr-row" style="margin-bottom:8px;">
+            <div class="section-head" style="margin:0;">Daily Summary</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMySubjectStatsUI()">📊 My Subject Stats</button>
+          </div>
+          <div class="grid-2">
             <div>
-              <label>Date (DD/MM/YYYY)</label>
+              <label>Date</label>
               <div class="date-wrap">
                 <input type="date" id="fds-date" onchange="syncDateDisp('fds-date')" onclick="openDatePicker(this)">
                 <span class="date-disp" id="disp-fds-date"></span>
@@ -612,55 +607,59 @@
         </div>
         <div id="fds-output" class="glass-card hidden"></div>
       </div>
+      <div id="dpane-daily-tt" class="glass-card hidden">
+        <div class="section-head">My Weekly Timetable (Tap to Auto-Fill)</div>
+        <div id="take-weekly-tt-body" class="table-wrap"></div>
+      </div>
+    </div>
 
-      <!-- SUB-PANE 1C: PHYSICAL REGISTER (SF-v13 Parity — Cumulative + P/A/OD + Print A4) -->
-      <div id="tpane-reg" class="hidden">
-        <div class="glass-card no-print">
-          <div class="section-head">Physical Register</div>
-          <div class="grid-2 stack-sm">
-            <div><label>Subject</label><select id="freg-subject" onchange="onFregSubChange()"></select></div>
-            <div id="freg-batch-wrap" class="hidden"><label>Lab Batch</label><select id="freg-batch"></select></div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label>From Date</label>
-              <div class="date-wrap">
-                <input type="date" id="freg-from" onchange="syncDateDisp('freg-from'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
-                <span class="date-disp empty" id="disp-freg-from">DD/MM/YYYY</span>
-              </div>
-            </div>
-            <div>
-              <label>To Date</label>
-              <div class="date-wrap">
-                <input type="date" id="freg-to" onchange="syncDateDisp('freg-to'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
-                <span class="date-disp empty" id="disp-freg-to">DD/MM/YYYY</span>
-              </div>
+    <!-- TAB 3: PHYSICAL REGISTER (SF-v13 Parity) -->
+    <div id="view-register" class="hidden">
+      <div class="glass-card no-print">
+        <div class="section-head">Physical Register</div>
+        <div class="grid-2">
+          <div><label>Subject</label><select id="freg-subject" onchange="onFregSubChange()"></select></div>
+          <div id="freg-batch-wrap" class="hidden"><label>Lab Batch</label><select id="freg-batch"></select></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>From Date</label>
+            <div class="date-wrap">
+              <input type="date" id="freg-from" onchange="syncDateDisp('freg-from'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
+              <span class="date-disp empty" id="disp-freg-from">DD/MM/YYYY</span>
             </div>
           </div>
-          <div class="range-pills">
-            <button type="button" class="rpill" id="frpill-month" onclick="setFregPresetUI('month')">This Month</button>
-            <button type="button" class="rpill active" id="frpill-all" onclick="setFregPresetUI('all')">✓ Full Semester</button>
-            <button type="button" class="rpill" id="frpill-custom" onclick="setFregPresetUI('custom')">Custom</button>
-          </div>
-          <div style="margin-bottom:9px;">
-            <label>Register Format</label>
-            <select id="freg-mode">
-              <option value="cumulative">Cumulative (1, 2, 3 / 2, 4, 6)</option>
-              <option value="pa">Simple (P / A / OD)</option>
-            </select>
-          </div>
-          <div class="grid-2" style="margin-bottom:6px;">
-            <button type="button" class="btn btn-primary" onclick="loadPhysicalRegisterUI()">Generate Register</button>
-            <button type="button" class="btn btn-outline" onclick="window.print()">Print A4</button>
-          </div>
-          <div id="freg-export-row" class="grid-2 hidden" style="margin-bottom:0;">
-            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentRegisterExcel()">📥 Download Excel</button>
-            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentTopicsCsv()">📄 Topics CSV</button>
+          <div>
+            <label>To Date</label>
+            <div class="date-wrap">
+              <input type="date" id="freg-to" onchange="syncDateDisp('freg-to'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
+              <span class="date-disp empty" id="disp-freg-to">DD/MM/YYYY</span>
+            </div>
           </div>
         </div>
-        <div id="freg-output" class="reg-print-card hidden"></div>
-        <div id="freg-topics" class="glass-card hidden no-print"></div>
+        <div class="range-pills">
+          <button type="button" class="rpill" id="frpill-month" onclick="setFregPresetUI('month')">This Month</button>
+          <button type="button" class="rpill active" id="frpill-all" onclick="setFregPresetUI('all')">✓ Full Semester</button>
+          <button type="button" class="rpill" id="frpill-custom" onclick="setFregPresetUI('custom')">Custom</button>
+        </div>
+        <div style="margin-bottom:9px;">
+          <label>Register Format</label>
+          <select id="freg-mode">
+            <option value="cumulative">Cumulative (1, 2, 3 / 2, 4, 6)</option>
+            <option value="pa">Simple (P / A / OD)</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <button type="button" class="btn btn-primary" onclick="loadPhysicalRegisterUI()">Generate Register</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Print A4</button>
+        </div>
+        <div id="freg-export-row" class="grid-2 hidden" style="margin-bottom:0;">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentRegisterExcel()">📥 Download Excel</button>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentTopicsCsv()">📄 Topics CSV</button>
+        </div>
       </div>
+      <div id="freg-output" class="reg-print-card hidden"></div>
+      <div id="freg-topics" class="glass-card hidden no-print"></div>
     </div>
 
     <!-- ROLL CALL SCREEN -->
@@ -739,49 +738,12 @@
       </div>
     </div>
 
-    <!-- TAB 1B: PRE-APPROVED HARD-LOCKED OD GRANTS -->
-    <div id="view-od" class="hidden">
-      <div class="glass-card">
-        <div class="section-head">Grant Pre-Approved OD (Hard-Locked)</div>
-        <div class="note-box">
-          Students granted OD here automatically appear <strong>🔒 Hard-Locked as OD</strong> when any faculty opens Roll Call—and existing submitted attendance in the date range can be patched retroactively.
-        </div>
-        <div class="grid-2 stack-sm">
-          <div><label>From Date</label><input type="date" id="od-from"></div>
-          <div><label>To Date</label><input type="date" id="od-to"></div>
-        </div>
-        <div class="grid-2 stack-sm">
-          <div><label>Period(s)</label><input type="text" id="od-periods" value="ALL" placeholder="ALL or P1-P4 or P3,P5"></div>
-          <div><label>Proof / Letter Ref (Optional)</label><input type="text" id="od-proof" placeholder="e.g., NSS Letter #14"></div>
-        </div>
-        <div style="margin-bottom:9px;">
-          <label>Roll Numbers (Comma or space separated)</label>
-          <textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea>
-        </div>
-        <div style="margin-bottom:9px;">
-          <label>Reason (Shown on Faculty Roll Call Card)</label>
-          <input type="text" id="od-reason" placeholder="e.g., NSS Camp / Smart India Hackathon / Sports">
-        </div>
-        <label class="chk-row" style="margin-bottom:10px;">
-          <input type="checkbox" id="od-patch" checked> Also retroactively upgrade already-submitted attendance in this range to OD
-        </label>
-        <button type="button" class="btn btn-primary" onclick="previewOdGrantUI()">Preview &amp; Grant OD</button>
-      </div>
-
-      <div class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">Active &amp; Recent OD Grants</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadOdGrantsUI()">↻ Refresh</button>
-        </div>
-        <div id="od-grants-list"></div>
-      </div>
-    </div>
-
     <!-- TAB 2: DASHBOARD (Phase 3 Full — Overview, 5-State Pending, Parent Alerts, Directory, Exports) -->
     <div id="view-dashboard" class="hidden">
       <div class="sub-tabs">
         <button type="button" class="sub-tab active" id="dtab-overview" onclick="switchDashSub('overview')">Overview</button>
-        <button type="button" class="sub-tab" id="dtab-pending" onclick="switchDashSub('pending')">Pending &amp; Holidays</button>
+        <button type="button" class="sub-tab" id="dtab-od" onclick="switchDashSub('od')">OD Grants</button>
+        <button type="button" class="sub-tab" id="dtab-pending" onclick="switchDashSub('pending')">Pending</button>
         <button type="button" class="sub-tab" id="dtab-alerts" onclick="switchDashSub('alerts')">Parent Alerts</button>
         <button type="button" class="sub-tab" id="dtab-directory" onclick="switchDashSub('directory')">Directory</button>
         <button type="button" class="sub-tab" id="dtab-exports" onclick="switchDashSub('exports')">Exports</button>
@@ -794,12 +756,24 @@
           <div class="section-head" style="margin:0;">Attendance Overview &amp; 75% Predictor</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="loadDashOverview()">↻ Refresh</button>
         </div>
-        <div class="grid-3">
-          <div><label>Section</label><select id="dash-ov-sec" onchange="loadDashOverview()"></select></div>
-          <div><label>From (Optional)</label><input type="date" id="dash-ov-from" onchange="loadDashOverview()"></div>
-          <div><label>To (Optional)</label><input type="date" id="dash-ov-to" onchange="loadDashOverview()"></div>
+        <div style="margin-bottom:8px;"><label>Section</label><select id="dash-ov-sec" onchange="loadDashOverview()"></select></div>
+        <div class="grid-2" style="margin-bottom:9px;">
+          <div>
+            <label>From (Optional)</label>
+            <div class="date-wrap">
+              <input type="date" id="dash-ov-from" onchange="syncDateDisp('dash-ov-from'); loadDashOverview()" onclick="openDatePicker(this)">
+              <span class="date-disp empty" id="disp-dash-ov-from">DD/MM/YYYY</span>
+            </div>
+          </div>
+          <div>
+            <label>To (Optional)</label>
+            <div class="date-wrap">
+              <input type="date" id="dash-ov-to" onchange="syncDateDisp('dash-ov-to'); loadDashOverview()" onclick="openDatePicker(this)">
+              <span class="date-disp empty" id="disp-dash-ov-to">DD/MM/YYYY</span>
+            </div>
+          </div>
         </div>
-        <div id="dash-ov-tiles" class="grid-3" style="margin-bottom:9px;"></div>
+        <div id="dash-ov-tiles" class="stat-grid-4"></div>
         <div class="rc-toolbar" id="dash-ov-chips">
           <button type="button" class="chip-toggle on" data-f="ALL" onclick="setDashFilter('ALL')">All</button>
           <button type="button" class="chip-toggle danger" data-f="DETENTION" onclick="setDashFilter('DETENTION')">Detention (&lt;65%)</button>
@@ -809,6 +783,52 @@
         </div>
         <input type="text" id="dash-ov-search" placeholder="Filter by Roll No. or Name..." oninput="renderDashOverviewList()" style="margin-bottom:8px;">
         <div id="dash-ov-list"></div>
+      </div>
+
+      <!-- DASH: PRE-APPROVED HARD-LOCKED OD GRANTS (Compact, No Clutter) -->
+      <div id="dpane-od" class="hidden">
+        <div class="glass-card">
+          <div class="section-head">Grant Pre-Approved OD (Hard-Locked)</div>
+          <div class="grid-2">
+            <div>
+              <label>From Date</label>
+              <div class="date-wrap">
+                <input type="date" id="od-from" onchange="syncDateDisp('od-from')" onclick="openDatePicker(this)">
+                <span class="date-disp" id="disp-od-from"></span>
+              </div>
+            </div>
+            <div>
+              <label>To Date</label>
+              <div class="date-wrap">
+                <input type="date" id="od-to" onchange="syncDateDisp('od-to')" onclick="openDatePicker(this)">
+                <span class="date-disp" id="disp-od-to"></span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label>Period(s)</label><input type="text" id="od-periods" value="ALL" placeholder="ALL or P1-P4"></div>
+            <div><label>Proof Ref (Optional)</label><input type="text" id="od-proof" placeholder="NSS Letter #14"></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>Roll Numbers</label>
+            <textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>Reason</label>
+            <input type="text" id="od-reason" placeholder="NSS Camp / Hackathon / Sports">
+          </div>
+          <label class="chk-row" style="margin-bottom:9px;">
+            <input type="checkbox" id="od-patch" checked> Retroactively upgrade submitted attendance to OD
+          </label>
+          <button type="button" class="btn btn-primary" onclick="previewOdGrantUI()">Preview &amp; Grant OD</button>
+        </div>
+        <div class="glass-card">
+          <div class="card-hdr-row" style="margin-bottom:8px;">
+            <div class="section-head" style="margin:0;">Active &amp; Recent OD Grants</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadOdGrantsUI()">↻</button>
+          </div>
+          <div id="od-grants-list"></div>
+        </div>
       </div>
 
       <!-- DASH: 5-STATE PENDING PERIODS & DAY EXCEPTIONS -->
@@ -1137,13 +1157,11 @@
 </div>
 
 <!-- BOTTOM NAV -->
-<div class="bottom-nav hidden" id="bottom-nav">
+<div class="bottom-nav hidden no-print" id="bottom-nav">
   <div class="bottom-nav-inner">
-    <button type="button" class="bnav-item" id="nav-take" onclick="switchTab('take')"><span class="bico">✓</span><span>Take</span></button>
-    <button type="button" class="bnav-item hidden" id="nav-od" onclick="switchTab('od')"><span class="bico">🛡</span><span>OD</span></button>
-    <button type="button" class="bnav-item hidden" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="bico">📊</span><span>Dashboard</span></button>
-    <button type="button" class="bnav-item hidden" id="nav-admin" onclick="switchTab('admin')"><span class="bico">⚙</span><span>Admin</span></button>
-    <button type="button" class="bnav-item" id="nav-account" onclick="switchTab('account')"><span class="bico">👤</span><span>Account</span></button>
+    <button type="button" class="bnav-item active" id="nav-take" onclick="switchTab('take')"><span class="bico">✓</span><span>Take</span></button>
+    <button type="button" class="bnav-item" id="nav-daily" onclick="switchTab('daily')"><span class="bico">📅</span><span>Daily</span></button>
+    <button type="button" class="bnav-item" id="nav-register" onclick="switchTab('register')"><span class="bico">📋</span><span>Register</span></button>
   </div>
 </div>
 
@@ -1161,7 +1179,7 @@
 <script>
 /* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
 const CLIENT_VERSION = 'DEPT-v1.0.0';
-const CLIENT_BUILD = 'P4.0';
+const CLIENT_BUILD = 'P4.1';
 const STORE_KEYS = {
   apiUrl: 'vmtw_dept_api_url',
   token: 'vmtw_dept_token',
@@ -1494,9 +1512,10 @@ function renderShell(isHydrate) {
   const isAdmin = u.baseRole === 'ADMIN';
   const canDash = Boolean(caps.canViewDash || isAdmin || u.baseRole === 'HOD' || u.isDeptAttCoord || (u.coordSections && u.coordSections.length > 0));
   const canOd = Boolean(caps.canManageOd || isAdmin || u.baseRole === 'HOD' || (u.coordSections && u.coordSections.length > 0));
-  document.getElementById('nav-admin').classList.toggle('hidden', !isAdmin);
-  document.getElementById('nav-dashboard').classList.toggle('hidden', !canDash);
-  document.getElementById('nav-od').classList.toggle('hidden', !canOd);
+  document.getElementById('hdr-btn-admin').classList.toggle('hidden', !isAdmin);
+  document.getElementById('hdr-btn-dash').classList.toggle('hidden', !(canDash || canOd));
+  const odTabBtn = document.getElementById('dtab-od');
+  if (odTabBtn) odTabBtn.classList.toggle('hidden', !canOd);
 
   renderDashboardPreview();
   renderAccountView();
@@ -1515,11 +1534,17 @@ function renderShell(isHydrate) {
 }
 
 function switchTab(tab) {
-  ['take', 'od', 'dashboard', 'admin', 'account'].forEach(t => {
+  ['take', 'daily', 'register', 'dashboard', 'admin', 'account'].forEach(t => {
     const v = document.getElementById('view-' + t);
-    const n = document.getElementById('nav-' + t);
     if (v) v.classList.toggle('hidden', t !== tab);
+  });
+  ['take', 'daily', 'register'].forEach(t => {
+    const n = document.getElementById('nav-' + t);
     if (n) n.classList.toggle('active', t === tab);
+  });
+  ['dash', 'admin', 'acct'].forEach(k => {
+    const b = document.getElementById('hdr-btn-' + k);
+    if (b) b.classList.toggle('active', (k === 'dash' && tab === 'dashboard') || (k === 'admin' && tab === 'admin') || (k === 'acct' && tab === 'account'));
   });
   document.getElementById('view-rollcall').classList.add('hidden');
   document.getElementById('view-confirm').classList.add('hidden');
@@ -1527,10 +1552,10 @@ function switchTab(tab) {
 
   if (tab === 'admin' && CTX && CTX.user.baseRole === 'ADMIN') {
     switchAdminSub(CURRENT_ADMIN_SUB);
-  } else if (tab === 'od') {
-    initOdTab();
   } else if (tab === 'dashboard') {
     initDashboardTab();
+  } else if (tab === 'daily' || tab === 'register') {
+    initFacultyDailyAndRegSelectors();
   } else if (tab === 'take') {
     if (!TAKE_BOOT) loadTakeBootstrap(false);
     else renderTakeScreen();
@@ -2572,6 +2597,11 @@ function renderTakePeriodGrid() {
 }
 
 function toggleTakePeriod(pid) {
+  const otherOwner = TAKE_STATE.slotOwners && TAKE_STATE.slotOwners[pid];
+  if (otherOwner) {
+    showToast(`${pid} already marked under ${otherOwner}`, 'error');
+    return;
+  }
   const idx = TAKE_STATE.selectedPeriods.indexOf(pid);
   if (idx >= 0) TAKE_STATE.selectedPeriods.splice(idx, 1);
   else TAKE_STATE.selectedPeriods.push(pid);
@@ -2780,7 +2810,7 @@ function loadOfflineRollCall(params, isFastCache) {
 }
 
 function openRollCallScreen() {
-  ['take', 'od', 'dashboard', 'admin', 'account'].forEach(t => document.getElementById('view-' + t).classList.add('hidden'));
+  ['take', 'daily', 'register', 'dashboard', 'admin', 'account'].forEach(t => { const el = document.getElementById('view-' + t); if (el) el.classList.add('hidden'); });
   document.getElementById('view-confirm').classList.add('hidden');
   document.getElementById('bottom-nav').classList.add('hidden');
   document.getElementById('view-rollcall').classList.remove('hidden');
@@ -3127,8 +3157,9 @@ function editRecentSession(s) {
 /* ==================== OD GRANTS TAB ==================== */
 function initOdTab() {
   const today = (TAKE_BOOT && TAKE_BOOT.today) || (CTX && CTX.today) || '';
-  if (!document.getElementById('od-from').value && today) document.getElementById('od-from').value = today;
-  if (!document.getElementById('od-to').value && today) document.getElementById('od-to').value = today;
+  if (!document.getElementById('od-from').value && today) setDateInp('od-from', today);
+  if (!document.getElementById('od-to').value && today) setDateInp('od-to', today);
+  syncDateDisp('od-from'); syncDateDisp('od-to');
   loadOdGrantsUI();
 }
 
@@ -3513,11 +3544,12 @@ function initDashboardTab() {
 
 function switchDashSub(sub) {
   CURRENT_DASH_SUB = sub;
-  ['overview', 'pending', 'alerts', 'directory', 'exports', 'audit'].forEach(s => {
+  ['overview', 'od', 'pending', 'alerts', 'directory', 'exports', 'audit'].forEach(s => {
     document.getElementById('dtab-' + s).classList.toggle('active', s === sub);
     document.getElementById('dpane-' + s).classList.toggle('hidden', s !== sub);
   });
   if (sub === 'overview') loadDashOverview();
+  else if (sub === 'od') initOdTab();
   else if (sub === 'pending') { loadDashPending(); loadDayExceptionsUI(); }
   else if (sub === 'alerts') loadDashParentAlerts();
   else if (sub === 'directory') loadDashDirectory();
@@ -3535,11 +3567,10 @@ async function loadDashOverview() {
     }]);
     const sm = DASH_OV_DATA.summary;
     document.getElementById('dash-ov-tiles').innerHTML = `
-      <div class="stat-tile"><div class="num">${sm.total}</div><div class="lbl">Students</div></div>
       <div class="stat-tile" style="background:var(--green-bg); color:var(--green);"><div class="num">${sm.safe}</div><div class="lbl">Safe ≥${DASH_OV_DATA.condonationLimit}%</div></div>
       <div class="stat-tile" style="background:var(--amber-bg); color:var(--amber);"><div class="num">${sm.condonation}</div><div class="lbl">Condonation</div></div>
       <div class="stat-tile" style="background:var(--red-bg); color:var(--red);"><div class="num">${sm.detention}</div><div class="lbl">Detention &lt;${DASH_OV_DATA.detentionLimit}%</div></div>
-      <div class="stat-tile" style="background:var(--blue-bg); color:var(--blue);"><div class="num">${sm.streak3}</div><div class="lbl">3+ Consec Abs</div></div>`;
+      <div class="stat-tile" style="background:var(--blue-bg); color:var(--blue);"><div class="num">${sm.streak3}</div><div class="lbl">3+ Streak (${sm.total})</div></div>`;
     renderDashOverviewList();
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
@@ -3564,17 +3595,15 @@ function renderDashOverviewList() {
   }).sort((a, b) => a.pct - b.pct);
 
   document.getElementById('dash-ov-list').innerHTML = list.slice(0, 150).map(s => `
-    <div class="item-card" style="padding:9px 11px;">
-      <div class="item-top">
-        <div>
-          <div class="item-title"><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
+    <div class="item-card" style="padding:8px 10px;">
+      <div class="stu-row-nowrap">
+        <div class="stu-row-left">
+          <div class="stu-row-title"><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
           <div class="item-meta">
-            <strong>${escHtml(s.sectionId)}</strong> • ${s.attended}/${s.held}h${s.od ? ` (incl. ${s.od} OD)` : ''}
-            ${s.needed75 > 0 ? ` • <strong style="color:var(--red);">Need +${s.needed75} cls for ${DASH_OV_DATA.condonationLimit}%</strong>` : ''}
-            ${s.consecAbsent >= 3 ? ` • <span class="role-badge red">${s.consecAbsent}d streak</span>` : ''}
+            ${s.attended}/${s.held}h${s.od ? ` (${s.od} OD)` : ''}${s.needed75 > 0 ? ` • <strong style="color:var(--red);">+${s.needed75} cls for ${DASH_OV_DATA.condonationLimit}%</strong>` : ''}${s.consecAbsent >= 3 ? ` • <strong style="color:var(--red);">${s.consecAbsent}d</strong>` : ''}
           </div>
         </div>
-        <span class="role-badge ${s.band === 'DETENTION' ? 'red' : (s.band === 'CONDONATION' ? 'amber' : 'green')}">${s.pct}%</span>
+        <span class="role-badge ${s.band === 'DETENTION' ? 'red' : (s.band === 'CONDONATION' ? 'amber' : 'green')}" style="flex-shrink:0;">${s.pct}%</span>
       </div>
     </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No students match this filter.</div>';
 }
@@ -4247,6 +4276,20 @@ async function install5PmTriggersUI() {
     showToast(res.message || '5 PM trigger installed!', 'success');
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
+}
+
+
+function switchDailySubUI(mode) {
+  document.getElementById('dsub-sum').classList.toggle('active', mode === 'sum');
+  document.getElementById('dsub-tt').classList.toggle('active', mode === 'tt');
+  document.getElementById('dpane-daily-sum').classList.toggle('hidden', mode !== 'sum');
+  document.getElementById('dpane-daily-tt').classList.toggle('hidden', mode !== 'tt');
+  if (mode === 'tt') renderWeeklyTimetable();
+}
+function openTimetableModalUI() {
+  renderWeeklyTimetable();
+  const bodyHtml = document.getElementById('take-weekly-tt-body') ? document.getElementById('take-weekly-tt-body').innerHTML : '';
+  openModal('My Weekly Timetable', bodyHtml || '<div style="font-size:0.82rem; color:var(--muted);">No timetable slots assigned yet.</div>');
 }
 
 </script>
