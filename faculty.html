@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
-  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0)</title>
+  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0 P2)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
@@ -255,6 +255,76 @@
       border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45;
       background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--text); margin-bottom: 10px;
     }
+
+    /* Phase 2: Roll Call, Period Grid, Next-Class Cards & Sticky Footer */
+    .next-class-card {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 13px;
+      border: 1.5px solid rgba(99, 102, 241, 0.52); border-left: 4px solid var(--primary);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(99, 102, 241, 0.06));
+      color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 5px; margin-bottom: 7px;
+    }
+    .ncc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ncc-title { font-weight: 800; font-size: 0.88rem; }
+    .ncc-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .ncc-cta { background: var(--primary); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+
+    .period-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 6px 0 10px; }
+    @media (min-width: 640px) { .period-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+    .period-btn {
+      position: relative; padding: 8px 3px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--input-bg); color: var(--text); text-align: center; cursor: pointer;
+      font-weight: 800; font-size: 0.82rem; user-select: none;
+    }
+    .period-btn span.ptime { display: block; font-size: 0.60rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .period-btn.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .period-btn.selected span.ptime { color: rgba(255,255,255,0.86); }
+    .period-btn.done { border-color: var(--green); }
+    .period-btn.extra-p { border-style: dashed; }
+    .p-badge { position: absolute; top: -7px; font-size: 0.52rem; font-weight: 800; padding: 1px 5px; border-radius: 999px; color: #fff; }
+    .p-badge.now { right: 3px; background: var(--green); }
+    .p-badge.done { left: 3px; background: #0d9488; }
+
+    .rc-toolbar { display: flex; flex-wrap: nowrap; gap: 5px; margin-bottom: 9px; overflow-x: auto; padding-bottom: 2px; }
+    .rc-toolbar::-webkit-scrollbar { display: none; }
+    .chip-toggle {
+      white-space: nowrap; flex: 0 0 auto; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .chip-toggle.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip-toggle.od-on { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .chip-toggle.danger { border-color: var(--red); color: var(--red); }
+
+    .rc-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .rc-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .st-card {
+      position: relative; border-radius: 13px; padding: 9px 4px; text-align: center;
+      border: 1.5px solid var(--green); background: var(--green-bg);
+      cursor: pointer; user-select: none; min-width: 0; overflow: hidden;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .st-card:active { transform: scale(0.95); }
+    .st-card.absent { border-color: var(--red); background: var(--red-bg); }
+    .st-card.od { border-color: var(--blue); background: var(--blue-bg); }
+    .st-card.locked-od { border-style: solid; border-width: 2px; }
+    .st-roll { font-weight: 800; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-name { font-size: 0.66rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-tag { font-size: 0.56rem; font-weight: 800; margin-top: 3px; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-card.absent .st-tag { color: var(--red); }
+    .st-card.od .st-tag { color: var(--blue); }
+    .st-pill { position: absolute; top: 2px; right: 3px; font-size: 0.52rem; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #f59e0b; color: #fff; }
+    .st-pill.mu { left: 3px; right: auto; background: #7c3aed; }
+    .st-pill.lk { left: 3px; right: auto; background: var(--blue); }
+
+    .sticky-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); z-index: 70;
+    }
+    .footer-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .counts { display: flex; gap: 10px; font-size: 0.86rem; font-weight: 800; }
+    .c-p { color: var(--green); } .c-a { color: var(--red); } .c-od { color: var(--blue); }
+
   </style>
 </head>
 <body>
@@ -303,7 +373,7 @@
           <div class="brand-sub">
             <span id="hdr-user">Staff</span>
             <span id="hdr-roles"></span>
-            <span style="opacity:0.85;">DEPT-v1.0.0</span>
+            <span style="opacity:0.85;">DEPT-v1.0.0 • P2</span>
           </div>
         </div>
       </div>
@@ -321,14 +391,204 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="forceClientRefresh()">Refresh</button>
     </div>
 
-    <!-- TAB 1: TAKE (Phase 2 Preview with Live Assigned Subjects) -->
+    <!-- OFFLINE / SYNC / DRAFT BANNERS -->
+    <div id="banner-offline" class="banner red hidden">
+      <span>Offline Mode — using cached roster &amp; queuing saves locally.</span>
+    </div>
+    <div id="banner-sync" class="banner blue hidden">
+      <span id="banner-sync-txt">0 session(s) pending sync.</span>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-sync-now" onclick="syncOfflineQueue(true)">Sync Now</button>
+    </div>
+    <div id="banner-draft" class="banner amber hidden">
+      <span>Unsaved roll call draft found.</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="restoreDraftUI()">Resume</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="discardDraftUI()">Discard</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: TAKE ATTENDANCE (Phase 2 Live) -->
     <div id="view-take" class="hidden">
       <div class="glass-card">
-        <div class="section-head">My Teaching Load</div>
-        <div class="note-box">
-          <strong>Phase 1 Active:</strong> Admin setup, staff logins, sections, subjects/CRT, and student master are live. Faculty Roll Call, Hard-Locked OD Grants, and Offline Sync arrive in <strong>Phase 2</strong>.
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Take Attendance</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadTakeBootstrap(true)">↻ Sync Slots</button>
         </div>
-        <div id="take-subjects-list"></div>
+        <div id="take-tt-today"></div>
+        <div id="take-sunday-warn" class="banner amber hidden">Heads up: Selected date is a Sunday.</div>
+
+        <label class="chk-row" style="margin-bottom:8px;">
+          <input type="checkbox" id="chk-proxy-mode" onchange="onProxyModeToggle()"> Taking Proxy / Swap for another faculty
+        </label>
+        <div id="proxy-reason-wrap" class="hidden" style="margin-bottom:9px;">
+          <label>Proxy / Swap Reason (Required)</label>
+          <input type="text" id="inp-proxy-reason" placeholder="e.g., Covering for Mr. X on leave">
+        </div>
+
+        <div style="margin-bottom:9px;">
+          <label>Subject / Lab / CRT</label>
+          <select id="take-subject" onchange="onTakeSubjectChange()"></select>
+        </div>
+        <div class="grid-2 stack-sm">
+          <div>
+            <label>Date</label>
+            <input type="date" id="take-date" onchange="onTakeDateChange()">
+          </div>
+          <div id="take-batch-wrap" class="hidden">
+            <label>Lab Batch</label>
+            <select id="take-batch" onchange="refreshSubmittedPeriodsUI()"></select>
+          </div>
+        </div>
+
+        <label>Select Period(s) <span style="font-weight:500; text-transform:none;">(Tap multiple for Labs / Split Labs; P7 = Extra)</span></label>
+        <div id="take-period-grid" class="period-grid"></div>
+
+        <details style="margin-bottom:11px;">
+          <summary>More Options (Hours, Topic, Edit Existing)</summary>
+          <div style="margin-top:9px;">
+            <div class="grid-2 stack-sm">
+              <div>
+                <label>Counting Hours</label>
+                <select id="take-hours">
+                  <option value="1">1 hr</option>
+                  <option value="2">2 hrs</option>
+                  <option value="3">3 hrs</option>
+                  <option value="4">4 hrs</option>
+                </select>
+              </div>
+              <div>
+                <label>Topic Taught (Optional)</label>
+                <input type="text" id="take-topic" placeholder="e.g., Unit 3 — AM Demodulation">
+              </div>
+            </div>
+            <label class="chk-row"><input type="checkbox" id="take-allow-edit"> Edit already-submitted attendance</label>
+            <label class="chk-row hidden" id="take-ex-edit-row"><input type="checkbox" id="take-ex-edit"> HOD/Admin Exception Edit (requires reason)</label>
+          </div>
+        </details>
+
+        <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">My Recent Submissions</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadRecentSessionsUI()">↻</button>
+        </div>
+        <div id="take-recent-list"><div style="font-size:0.8rem; color:var(--muted);">Loading recent sessions…</div></div>
+      </div>
+    </div>
+
+    <!-- ROLL CALL SCREEN -->
+    <div id="view-rollcall" class="hidden">
+      <div class="glass-card" style="padding:12px;">
+        <div class="card-hdr-row" style="margin-bottom:8px;">
+          <div>
+            <div id="rc-title" style="font-weight:800; font-size:0.94rem;"></div>
+            <div id="rc-sub" style="font-size:0.74rem; color:var(--muted);"></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exitRollCall()">← Back</button>
+        </div>
+        <div id="rc-edit-banner" class="banner amber hidden">Editing existing saved session.</div>
+        <div id="rc-late-banner" class="banner amber hidden">Late Entry (past grace window) — will be flagged for HOD.</div>
+
+        <input type="text" id="rc-search" placeholder="Search roll no. or name..." oninput="renderRollGrid()" style="margin-bottom:8px;">
+        <div class="rc-toolbar">
+          <button type="button" class="chip-toggle hidden" id="btn-rc-copy-prev" onclick="copyPrevPeriodUI()">Copy Prev</button>
+          <button type="button" class="chip-toggle on" id="btn-rc-names" onclick="toggleRcNames()">Names: ON</button>
+          <button type="button" class="chip-toggle" id="btn-rc-od" onclick="toggleRcOdMode()">OD: OFF</button>
+          <button type="button" class="chip-toggle" id="btn-rc-abs" onclick="toggleRcAbsOnly()">Abs Only</button>
+          <button type="button" class="chip-toggle" onclick="markAllRc('P')">All P</button>
+          <button type="button" class="chip-toggle danger" onclick="markAllRc('A')">All A</button>
+        </div>
+
+        <div id="rc-makeup-wrap" class="hidden" style="display:flex; gap:6px; margin-bottom:9px;">
+          <select id="rc-makeup-sel" style="font-size:0.8rem;"></select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addMakeupStudentUI()">+ Make-Up</button>
+        </div>
+
+        <div id="rc-grid" class="rc-grid-3"></div>
+      </div>
+
+      <div class="sticky-footer">
+        <div class="footer-inner">
+          <div class="counts">
+            <span class="c-p">P: <span id="rc-cnt-p">0</span></span>
+            <span class="c-a">A: <span id="rc-cnt-a">0</span></span>
+            <span class="c-od">OD: <span id="rc-cnt-od">0</span></span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="padding:10px 18px;" onclick="openConfirmScreen()">Review →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIRM & SUBMIT SCREEN -->
+    <div id="view-confirm" class="hidden">
+      <div class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Confirm &amp; Share</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="backToRollCall()">← Edit Taps</button>
+        </div>
+        <div class="grid-3">
+          <div class="stat-tile" style="background:var(--green-bg); color:var(--green);"><div class="num" id="cf-p">0</div><div class="lbl">Present</div></div>
+          <div class="stat-tile" style="background:var(--red-bg); color:var(--red);"><div class="num" id="cf-a">0</div><div class="lbl">Absent</div></div>
+          <div class="stat-tile" style="background:var(--blue-bg); color:var(--blue);"><div class="num" id="cf-od">0</div><div class="lbl">OD</div></div>
+        </div>
+        <div id="cf-reason-wrap" class="hidden" style="margin-bottom:10px;">
+          <label id="cf-reason-lbl">Audit Reason (Required)</label>
+          <input type="text" id="cf-reason-inp" placeholder="Enter short reason for Audit Log">
+        </div>
+        <label>WhatsApp Summary</label>
+        <textarea id="cf-wa-text" rows="5" style="margin-bottom:9px; font-family:inherit;" oninput="updateCfWaLink()"></textarea>
+        <div class="grid-2">
+          <button type="button" class="btn btn-outline" onclick="copyTextValue(document.getElementById('cf-wa-text').value, 'Summary copied!')">Copy Summary</button>
+          <a id="cf-wa-link" class="btn btn-green" href="#" target="_blank" rel="noopener">Share WhatsApp</a>
+        </div>
+        <div id="cf-abs-preview" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="sticky-footer">
+        <div class="footer-inner">
+          <button type="button" class="btn btn-red btn-sm hidden" id="btn-cf-delete" onclick="deleteFromConfirmUI()">Delete</button>
+          <button type="button" class="btn btn-primary" id="btn-cf-submit" onclick="commitAttendanceSave()">Submit Attendance</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1B: PRE-APPROVED HARD-LOCKED OD GRANTS -->
+    <div id="view-od" class="hidden">
+      <div class="glass-card">
+        <div class="section-head">Grant Pre-Approved OD (Hard-Locked)</div>
+        <div class="note-box">
+          Students granted OD here automatically appear <strong>🔒 Hard-Locked as OD</strong> when any faculty opens Roll Call—and existing submitted attendance in the date range can be patched retroactively.
+        </div>
+        <div class="grid-2 stack-sm">
+          <div><label>From Date</label><input type="date" id="od-from"></div>
+          <div><label>To Date</label><input type="date" id="od-to"></div>
+        </div>
+        <div class="grid-2 stack-sm">
+          <div><label>Period(s)</label><input type="text" id="od-periods" value="ALL" placeholder="ALL or P1-P4 or P3,P5"></div>
+          <div><label>Proof / Letter Ref (Optional)</label><input type="text" id="od-proof" placeholder="e.g., NSS Letter #14"></div>
+        </div>
+        <div style="margin-bottom:9px;">
+          <label>Roll Numbers (Comma or space separated)</label>
+          <textarea id="od-rolls" rows="2" placeholder="25UP1A0401, 25UP1A0405"></textarea>
+        </div>
+        <div style="margin-bottom:9px;">
+          <label>Reason (Shown on Faculty Roll Call Card)</label>
+          <input type="text" id="od-reason" placeholder="e.g., NSS Camp / Smart India Hackathon / Sports">
+        </div>
+        <label class="chk-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="od-patch" checked> Also retroactively upgrade already-submitted attendance in this range to OD
+        </label>
+        <button type="button" class="btn btn-primary" onclick="previewOdGrantUI()">Preview &amp; Grant OD</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Active &amp; Recent OD Grants</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadOdGrantsUI()">↻ Refresh</button>
+        </div>
+        <div id="od-grants-list"></div>
       </div>
     </div>
 
@@ -360,6 +620,7 @@
         <button type="button" class="sub-tab" id="atab-sections" onclick="switchAdminSub('sections')">Sections</button>
         <button type="button" class="sub-tab" id="atab-subjects" onclick="switchAdminSub('subjects')">Subjects / CRT</button>
         <button type="button" class="sub-tab" id="atab-students" onclick="switchAdminSub('students')">Students</button>
+        <button type="button" class="sub-tab" id="atab-timetable" onclick="switchAdminSub('timetable')">Timetable</button>
         <button type="button" class="sub-tab" id="atab-settings" onclick="switchAdminSub('settings')">Settings</button>
         <button type="button" class="sub-tab" id="atab-logs" onclick="switchAdminSub('logs')">Audit Log</button>
       </div>
@@ -526,6 +787,22 @@
         </div>
       </div>
 
+      <!-- ADMIN: MASTER TIMETABLE -->
+      <div id="apane-timetable" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Master Timetable</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openImportTtCsvModal()">Import CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openTtSlotModal(null)">+ Add Slot</button>
+          </div>
+        </div>
+        <div style="margin-bottom:9px;">
+          <label>Filter by Section</label>
+          <select id="tt-filter-sec" onchange="loadAdminTimetable()"></select>
+        </div>
+        <div id="tt-admin-list"></div>
+      </div>
+
       <!-- ADMIN: AUDIT LOG -->
       <div id="apane-logs" class="glass-card hidden">
         <div class="card-hdr-row">
@@ -558,6 +835,7 @@
 <div class="bottom-nav hidden" id="bottom-nav">
   <div class="bottom-nav-inner">
     <button type="button" class="bnav-item" id="nav-take" onclick="switchTab('take')"><span class="bico">✓</span><span>Take</span></button>
+    <button type="button" class="bnav-item hidden" id="nav-od" onclick="switchTab('od')"><span class="bico">🛡</span><span>OD</span></button>
     <button type="button" class="bnav-item hidden" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="bico">📊</span><span>Dashboard</span></button>
     <button type="button" class="bnav-item hidden" id="nav-admin" onclick="switchTab('admin')"><span class="bico">⚙</span><span>Admin</span></button>
     <button type="button" class="bnav-item" id="nav-account" onclick="switchTab('account')"><span class="bico">👤</span><span>Account</span></button>
@@ -578,6 +856,7 @@
 <script>
 /* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
 const CLIENT_VERSION = 'DEPT-v1.0.0';
+const CLIENT_BUILD = 'P2.0';
 const STORE_KEYS = {
   apiUrl: 'vmtw_dept_api_url',
   token: 'vmtw_dept_token',
@@ -893,33 +1172,47 @@ function renderShell() {
   updBanner.classList.toggle('hidden', !needsUpd);
   if (needsUpd) document.getElementById('banner-update-txt').textContent = `Update required (${CTX.minClientVersion}). Tap Refresh.`;
 
+  const caps = CTX.capabilities || {};
   const isAdmin = u.baseRole === 'ADMIN';
-  const canDash = isAdmin || u.baseRole === 'HOD' || u.isDeptAttCoord || (u.coordSections && u.coordSections.length > 0);
+  const canDash = Boolean(caps.canViewDash || isAdmin || u.baseRole === 'HOD' || u.isDeptAttCoord || (u.coordSections && u.coordSections.length > 0));
+  const canOd = Boolean(caps.canManageOd || isAdmin || u.baseRole === 'HOD' || (u.coordSections && u.coordSections.length > 0));
   document.getElementById('nav-admin').classList.toggle('hidden', !isAdmin);
   document.getElementById('nav-dashboard').classList.toggle('hidden', !canDash);
+  document.getElementById('nav-od').classList.toggle('hidden', !canOd);
 
-  renderTakePreview();
   renderDashboardPreview();
   renderAccountView();
+  updateOfflineAndSyncBanners();
+  checkDraftBanner();
 
-  // Default landing tab: Admin on Phase 1 for ADMIN, Dashboard for HOD/Coord, Take for Faculty
-  if (isAdmin) {
-    switchTab('admin');
-  } else if (canDash) {
-    switchTab('dashboard');
-  } else {
+  // Default landing tab: Take Attendance for everyone with teaching load, else Admin/Dashboard
+  if ((CTX.assignedSubjects && CTX.assignedSubjects.length > 0) || !isAdmin) {
     switchTab('take');
+  } else {
+    switchTab('admin');
   }
+  loadTakeBootstrap(false);
   if (u.forcePinChange) openChangePinModal(true);
 }
 
 function switchTab(tab) {
-  ['take', 'dashboard', 'admin', 'account'].forEach(t => {
-    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  ['take', 'od', 'dashboard', 'admin', 'account'].forEach(t => {
+    const v = document.getElementById('view-' + t);
+    const n = document.getElementById('nav-' + t);
+    if (v) v.classList.toggle('hidden', t !== tab);
+    if (n) n.classList.toggle('active', t === tab);
   });
+  document.getElementById('view-rollcall').classList.add('hidden');
+  document.getElementById('view-confirm').classList.add('hidden');
+  document.getElementById('bottom-nav').classList.remove('hidden');
+
   if (tab === 'admin' && CTX && CTX.user.baseRole === 'ADMIN') {
     switchAdminSub(CURRENT_ADMIN_SUB);
+  } else if (tab === 'od') {
+    initOdTab();
+  } else if (tab === 'take') {
+    if (!TAKE_BOOT) loadTakeBootstrap(false);
+    else renderTakeScreen();
   }
 }
 
@@ -1038,7 +1331,7 @@ async function submitChangePin() {
 /* ==================== ADMIN SUB-NAV ==================== */
 function switchAdminSub(sub) {
   CURRENT_ADMIN_SUB = sub;
-  ['users', 'sections', 'subjects', 'students', 'settings', 'logs'].forEach(s => {
+  ['users', 'sections', 'subjects', 'students', 'timetable', 'settings', 'logs'].forEach(s => {
     document.getElementById('atab-' + s).classList.toggle('active', s === sub);
     document.getElementById('apane-' + s).classList.toggle('hidden', s !== sub);
   });
@@ -1046,6 +1339,7 @@ function switchAdminSub(sub) {
   else if (sub === 'sections') loadAdminSections();
   else if (sub === 'subjects') loadAdminSubjects();
   else if (sub === 'students') initStudentsPane();
+  else if (sub === 'timetable') initAdminTimetable();
   else if (sub === 'settings') loadAdminSettingsPane();
   else if (sub === 'logs') loadAdminAuditLog();
 }
@@ -1201,6 +1495,7 @@ function renderSectionsList() {
       <div class="item-actions">
         <button type="button" class="btn btn-outline btn-sm" data-code="${escAttr(s.passcode || '')}" onclick="copyTextValue(this.dataset.code, 'Section passcode copied!')">Copy Passcode</button>
         <button type="button" class="btn btn-outline btn-sm" data-sid="${escAttr(s.sectionId)}" onclick="rotatePasscodeUI(this.dataset.sid)">Rotate Passcode</button>
+        <button type="button" class="btn btn-outline btn-sm" data-sid="${escAttr(s.sectionId)}" onclick="recomputeRollupUI(this.dataset.sid)">Rebuild Rollup</button>
         ${s.sheetId ? `<a class="btn btn-outline btn-sm" href="https://docs.google.com/spreadsheets/d/${escAttr(s.sheetId)}/edit" target="_blank" rel="noopener">Open Sheet</a>` : ''}
       </div>
     </div>`).join('') || '<div style="color:var(--muted); font-size:0.84rem;">No sections found.</div>';
@@ -1478,7 +1773,8 @@ function openImportCsvModal() {
     <div class="note-box">
       Works directly with your exported <strong>SF-v13</strong> <code>Students_Data.csv</code> or any sheet with <code>Roll_No</code>, <code>Name</code>, optional <code>Section_ID</code> (or <code>Year_Sem</code> + <code>Section</code>), <code>Batch</code>, <code>Student_Mobile</code>, <code>Parent_Mobile</code>, and <code>Joined_Date</code> / <code>Effective_From</code>.
     </div>
-    <div style="margin-bottom:9px;"><label>Default Section (when CSV has no section column)</label><select id="csvm-sec">${secOpts}</select></div>
+    <div style="margin-bottom:6px;"><label>Default Section</label><select id="csvm-sec">${secOpts}</select></div>
+    <label class="chk-row" style="margin-bottom:9px;"><input type="checkbox" id="csvm-ignore-sec"> Always use Default Section above (ignore CSV section column)</label>
     <div style="margin-bottom:10px;"><label>Choose .csv File</label><input type="file" id="csvm-file" accept=".csv"></div>
     <div id="csvm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
     <button type="button" class="btn btn-primary" onclick="runCsvImportUI()">Import CSV</button>
@@ -1496,7 +1792,8 @@ function runCsvImportUI() {
   reader.onload = async () => {
     setLoading(true);
     try {
-      const res = await DeptAPI.call('importStudentsCsv', [reader.result, defSec]);
+      const ignoreSec = Boolean(document.getElementById('csvm-ignore-sec') && document.getElementById('csvm-ignore-sec').checked);
+      const res = await DeptAPI.call('importStudentsCsv', [reader.result, defSec, ignoreSec]);
       const rejHtml = res.rejected && res.rejected.length
         ? `<div style="margin-top:8px; max-height:160px; overflow:auto; font-size:0.74rem; color:var(--red); white-space:pre-line;">${escHtml(res.rejected.join('\n'))}</div>`
         : '';
@@ -1637,6 +1934,1047 @@ function buildAuditTableHtml(logs) {
       <td>${l.oldValue ? `<div><small>${escHtml(l.oldValue)} →</small></div>` : ''}<div>${escHtml(l.newValue)}</div>${l.reason ? `<div style="color:var(--muted);"><em>${escHtml(l.reason)}</em></div>` : ''}</td>
     </tr>`).join('') + `</tbody></table>`;
 }
+
+
+/* ============================================================================
+ *  PHASE 2 FRONTEND — ROLL CALL, HARD-LOCKED OD, TIMETABLE & OFFLINE SYNC
+ * ============================================================================ */
+
+let TAKE_BOOT = null;
+let TAKE_STATE = {
+  selectedPeriods: [],
+  submittedPeriods: [],
+  partialBatches: {},
+  namesOn: localStorage.getItem('vmtw_dept_names_on') !== 'false',
+  odMode: false,
+  absOnly: false,
+  params: null,
+  students: [],
+  makeupPool: [],
+  statuses: {},
+  lockedOdMap: {},
+  canOverrideOd: false,
+  prevPeriod: null,
+  existingSessionKey: null,
+  isLateEntry: false,
+  submissionId: null
+};
+let SYNC_IN_PROGRESS = false;
+let ADMIN_TT = [];
+
+function userKey_(prefix) {
+  const uid = (CTX && CTX.user && CTX.user.userId) ? CTX.user.userId : 'ANON';
+  return 'vmtw_dept_' + prefix + '_' + uid;
+}
+function getOfflineQueue() {
+  try { return JSON.parse(localStorage.getItem(userKey_('queue')) || '[]'); } catch (e) { return []; }
+}
+function setOfflineQueue(q) {
+  localStorage.setItem(userKey_('queue'), JSON.stringify(q || []));
+  updateOfflineAndSyncBanners();
+}
+function saveRosterCacheLocal(boot) {
+  try { localStorage.setItem(userKey_('roster'), JSON.stringify(boot)); } catch (e) {}
+}
+function loadRosterCacheLocal() {
+  try { return JSON.parse(localStorage.getItem(userKey_('roster')) || 'null'); } catch (e) { return null; }
+}
+function updateOfflineAndSyncBanners() {
+  const offEl = document.getElementById('banner-offline');
+  const syncEl = document.getElementById('banner-sync');
+  const syncTxt = document.getElementById('banner-sync-txt');
+  const q = getOfflineQueue();
+  if (offEl) offEl.classList.toggle('hidden', navigator.onLine);
+  if (syncEl) {
+    syncEl.classList.toggle('hidden', q.length === 0);
+    if (syncTxt) syncTxt.textContent = `${q.length} offline session${q.length === 1 ? '' : 's'} queued for ${CTX ? CTX.user.userId : ''}.`;
+  }
+}
+window.addEventListener('online', () => { updateOfflineAndSyncBanners(); if (CTX && getOfflineQueue().length) syncOfflineQueue(false); });
+window.addEventListener('offline', () => { updateOfflineAndSyncBanners(); showToast('Offline mode active — saves will queue locally.', 'error'); });
+
+function checkDraftBanner() {
+  const has = Boolean(localStorage.getItem(userKey_('draft')));
+  const el = document.getElementById('banner-draft');
+  if (el) el.classList.toggle('hidden', !has);
+}
+function saveDraftLocal() {
+  if (!TAKE_STATE.params) return;
+  try {
+    localStorage.setItem(userKey_('draft'), JSON.stringify({
+      params: TAKE_STATE.params, students: TAKE_STATE.students, makeupPool: TAKE_STATE.makeupPool,
+      statuses: TAKE_STATE.statuses, lockedOdMap: TAKE_STATE.lockedOdMap,
+      canOverrideOd: TAKE_STATE.canOverrideOd, existingSessionKey: TAKE_STATE.existingSessionKey,
+      isLateEntry: TAKE_STATE.isLateEntry, submissionId: TAKE_STATE.submissionId
+    }));
+  } catch (e) {}
+}
+function discardDraftUI() {
+  localStorage.removeItem(userKey_('draft'));
+  checkDraftBanner();
+  showToast('Draft discarded', 'info');
+}
+function restoreDraftUI() {
+  try {
+    const d = JSON.parse(localStorage.getItem(userKey_('draft')) || 'null');
+    if (!d || !d.params) return;
+    Object.assign(TAKE_STATE, d);
+    openRollCallScreen();
+  } catch (e) { discardDraftUI(); }
+}
+
+async function loadTakeBootstrap(forceToast) {
+  const cached = loadRosterCacheLocal();
+  if (cached && !TAKE_BOOT) {
+    TAKE_BOOT = cached;
+    renderTakeScreen();
+  }
+  if (!navigator.onLine) {
+    if (forceToast) showToast('Offline — using cached roster', 'info');
+    return;
+  }
+  setLoading(true);
+  try {
+    TAKE_BOOT = await DeptAPI.call('getTakeBootstrap', []);
+    saveRosterCacheLocal(TAKE_BOOT);
+    renderTakeScreen();
+    loadRecentSessionsUI();
+    if (forceToast) showToast('Slots & roster synced!', 'success');
+    if (getOfflineQueue().length) syncOfflineQueue(false);
+  } catch (err) {
+    if (!TAKE_BOOT) handleError(err);
+  } finally { setLoading(false); }
+}
+
+function renderTakeScreen() {
+  if (!TAKE_BOOT) return;
+  const dateEl = document.getElementById('take-date');
+  if (!dateEl.value) dateEl.value = TAKE_BOOT.today;
+  dateEl.max = TAKE_BOOT.today;
+  onTakeDateChange(true);
+
+  const isHodOrAdmin = CTX && (CTX.user.baseRole === 'HOD' || CTX.user.baseRole === 'ADMIN');
+  document.getElementById('take-ex-edit-row').classList.toggle('hidden', !isHodOrAdmin);
+
+  renderTodayTimetableCards();
+  populateTakeSubjectsDropdown();
+}
+
+function renderTodayTimetableCards() {
+  const wrap = document.getElementById('take-tt-today');
+  const slots = (TAKE_BOOT && TAKE_BOOT.timetableToday) || [];
+  if (!slots.length) { wrap.innerHTML = ''; return; }
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const toMin = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+
+  wrap.innerHTML = slots.map((sl, idx) => {
+    const sM = toMin(sl.startTime), eM = toMin(sl.endTime);
+    const isNow = sM !== null && eM !== null && nowMin >= (sM - 10) && nowMin <= eM;
+    return `<button type="button" class="next-class-card" onclick="applyTtSlotUI(${idx})">
+      <div class="ncc-top">
+        <span class="ncc-title">${escHtml(sl.subjectLabel)} • ${escHtml(sl.sectionId)}${sl.batch && sl.batch !== 'ALL' ? ' (' + escHtml(sl.batch) + ')' : ''}</span>
+        ${isNow ? '<span class="role-badge green">NOW</span>' : `<span class="role-badge">${escHtml(sl.period)}</span>`}
+      </div>
+      <div class="ncc-bot">
+        <span>🕒 ${escHtml(sl.startTime || '')}${sl.endTime ? '–' + escHtml(sl.endTime) : ''}${sl.room ? ' • ' + escHtml(sl.room) : ''}</span>
+        <span class="ncc-cta">Auto-Fill →</span>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function applyTtSlotUI(idx) {
+  const sl = TAKE_BOOT && TAKE_BOOT.timetableToday && TAKE_BOOT.timetableToday[idx];
+  if (!sl) return;
+  document.getElementById('chk-proxy-mode').checked = false;
+  document.getElementById('proxy-reason-wrap').classList.add('hidden');
+  populateTakeSubjectsDropdown();
+  const subSel = document.getElementById('take-subject');
+  subSel.value = sl.subjectId;
+  onTakeSubjectChange(true);
+  if (sl.batch && sl.batch !== 'ALL') {
+    const bSel = document.getElementById('take-batch');
+    if (bSel) bSel.value = sl.batch;
+  }
+  document.getElementById('take-date').value = TAKE_BOOT.today;
+  TAKE_STATE.selectedPeriods = expandPeriodClient(sl.period);
+  syncTakeHours();
+  refreshSubmittedPeriodsUI();
+  showToast(`Filled ${sl.subjectLabel} (${sl.period})`, 'success');
+}
+
+function onProxyModeToggle() {
+  const on = document.getElementById('chk-proxy-mode').checked;
+  document.getElementById('proxy-reason-wrap').classList.toggle('hidden', !on);
+  populateTakeSubjectsDropdown();
+}
+
+function populateTakeSubjectsDropdown() {
+  if (!TAKE_BOOT) return;
+  const isProxy = document.getElementById('chk-proxy-mode').checked;
+  const list = isProxy ? (TAKE_BOOT.proxySubjects || []) : (TAKE_BOOT.assignedSubjects || []);
+  const sel = document.getElementById('take-subject');
+  const prev = sel.value;
+  if (!list.length) {
+    sel.innerHTML = `<option value="">${isProxy ? 'No other subjects available' : 'No subjects assigned to your ID (check Admin → Subjects)'}</option>`;
+  } else {
+    sel.innerHTML = list.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} — ${escHtml(s.sectionId)} (${escHtml(s.category)})</option>`).join('');
+    if (prev && list.some(s => s.subjectId === prev)) sel.value = prev;
+  }
+  onTakeSubjectChange(false);
+}
+
+function getSelectedTakeSubject() {
+  if (!TAKE_BOOT) return null;
+  const sid = document.getElementById('take-subject').value;
+  const all = (TAKE_BOOT.assignedSubjects || []).concat(TAKE_BOOT.proxySubjects || []);
+  return all.find(s => s.subjectId === sid) || null;
+}
+
+function onTakeSubjectChange(skipResetPeriods) {
+  const sub = getSelectedTakeSubject();
+  const bWrap = document.getElementById('take-batch-wrap');
+  const bSel = document.getElementById('take-batch');
+  if (sub && sub.category === 'Lab') {
+    bWrap.classList.remove('hidden');
+    const batches = sub.batches && sub.batches.length ? sub.batches : ['A1', 'A2'];
+    bSel.innerHTML = '<option value="ALL">Full Section</option>' + batches.map(b => `<option value="${escAttr(b)}">Batch ${escHtml(b)}</option>`).join('');
+  } else {
+    bWrap.classList.add('hidden');
+    bSel.innerHTML = '<option value="ALL">Full Section</option>';
+  }
+  if (!skipResetPeriods) {
+    TAKE_STATE.selectedPeriods = [];
+    if (sub) document.getElementById('take-hours').value = String(sub.defaultHours || 1);
+  }
+  refreshSubmittedPeriodsUI();
+}
+
+function onTakeDateChange(silent) {
+  const dt = document.getElementById('take-date').value;
+  if (!dt) return;
+  const isSun = new Date(dt + 'T00:00:00').getDay() === 0;
+  document.getElementById('take-sunday-warn').classList.toggle('hidden', !isSun);
+  if (!silent) refreshSubmittedPeriodsUI();
+}
+
+async function refreshSubmittedPeriodsUI() {
+  const sub = getSelectedTakeSubject();
+  const dt = document.getElementById('take-date').value;
+  if (!sub || !dt) { TAKE_STATE.submittedPeriods = []; renderTakePeriodGrid(); return; }
+  const batch = sub.category === 'Lab' ? (document.getElementById('take-batch').value || 'ALL') : 'ALL';
+
+  // Local queued periods
+  const queuedP = [];
+  getOfflineQueue().forEach(it => {
+    const p = it.payload;
+    if (p.date === dt && p.sectionId === sub.sectionId && p.subjectId === sub.subjectId && (p.batch === batch || p.batch === 'ALL' || batch === 'ALL')) {
+      expandPeriodClient(p.period).forEach(x => { if (!queuedP.includes(x)) queuedP.push(x); });
+    }
+  });
+
+  if (dt === TAKE_BOOT.today && TAKE_BOOT.todaySubmittedMap) {
+    const entries = TAKE_BOOT.todaySubmittedMap[sub.sectionId + '|' + sub.subjectId] || [];
+    const done = [...queuedP];
+    entries.forEach(e => {
+      if (e.batch === batch || e.batch === 'ALL' || batch === 'ALL') {
+        expandPeriodClient(e.period).forEach(x => { if (!done.includes(x)) done.push(x); });
+      }
+    });
+    TAKE_STATE.submittedPeriods = done;
+    renderTakePeriodGrid();
+    return;
+  }
+
+  if (!navigator.onLine) {
+    TAKE_STATE.submittedPeriods = queuedP;
+    renderTakePeriodGrid();
+    return;
+  }
+  try {
+    const res = await DeptAPI.call('getSubmittedPeriods', [{ date: dt, sectionId: sub.sectionId, subjectId: sub.subjectId, batch }]);
+    TAKE_STATE.submittedPeriods = Array.from(new Set([...(res.expandedDone || []), ...queuedP]));
+    TAKE_STATE.partialBatches = res.partialBatches || {};
+    renderTakePeriodGrid();
+  } catch (e) {
+    TAKE_STATE.submittedPeriods = queuedP;
+    renderTakePeriodGrid();
+  }
+}
+
+function getActiveNowPeriodClient() {
+  const periods = (TAKE_BOOT && TAKE_BOOT.periods) || [];
+  const now = new Date();
+  if (now.getDay() === 0) return null;
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + m; };
+  for (const p of periods) {
+    if (cur >= toMin(p.start) && cur <= toMin(p.end)) return p.id;
+  }
+  return null;
+}
+
+function renderTakePeriodGrid() {
+  const periods = (TAKE_BOOT && TAKE_BOOT.periods) || [];
+  const nowP = getActiveNowPeriodClient();
+  document.getElementById('take-period-grid').innerHTML = periods.map(p => {
+    const isSel = TAKE_STATE.selectedPeriods.includes(p.id);
+    const isDone = TAKE_STATE.submittedPeriods.includes(p.id);
+    const isNow = nowP === p.id;
+    return `<div class="period-btn ${isSel ? 'selected' : ''} ${isDone ? 'done' : ''} ${p.extra ? 'extra-p' : ''}" onclick="toggleTakePeriod('${escAttr(p.id)}')">
+      ${isDone ? '<span class="p-badge done">Done</span>' : ''}${isNow ? '<span class="p-badge now">Now</span>' : ''}
+      ${escHtml(p.id)}${p.extra ? ' ★' : ''}<span class="ptime">${escHtml(p.start)}–${escHtml(p.end)}</span>
+    </div>`;
+  }).join('');
+
+  const btn = document.getElementById('btn-start-rc');
+  if (!TAKE_STATE.selectedPeriods.length) {
+    btn.textContent = 'Select Period(s) to Continue';
+    btn.style.opacity = '0.78';
+  } else {
+    const lbl = canonicalPeriodClient(TAKE_STATE.selectedPeriods);
+    btn.textContent = `Start Roll Call — ${lbl} (${TAKE_STATE.selectedPeriods.length}p) →`;
+    btn.style.opacity = '1';
+  }
+}
+
+function toggleTakePeriod(pid) {
+  const idx = TAKE_STATE.selectedPeriods.indexOf(pid);
+  if (idx >= 0) TAKE_STATE.selectedPeriods.splice(idx, 1);
+  else TAKE_STATE.selectedPeriods.push(pid);
+  TAKE_STATE.selectedPeriods.sort((a, b) => Number(a.replace('P', '')) - Number(b.replace('P', '')));
+  syncTakeHours();
+  if (navigator.vibrate) navigator.vibrate(12);
+  renderTakePeriodGrid();
+}
+
+function syncTakeHours() {
+  if (TAKE_STATE.selectedPeriods.length > 0) {
+    document.getElementById('take-hours').value = String(Math.min(4, TAKE_STATE.selectedPeriods.length));
+  }
+}
+
+function expandPeriodClient(str) {
+  const out = [];
+  String(str || '').toUpperCase().split(/[,;\s]+/).forEach(part => {
+    const t = part.trim();
+    const m = t.match(/^P?(\d+)\s*[-–]\s*P?(\d+)$/);
+    if (m) {
+      for (let i = Math.min(Number(m[1]), Number(m[2])); i <= Math.max(Number(m[1]), Number(m[2])); i++) {
+        if (!out.includes('P' + i)) out.push('P' + i);
+      }
+    } else if (/^P?\d+$/.test(t)) {
+      const pid = 'P' + Number(t.replace(/^P/, ''));
+      if (!out.includes(pid)) out.push(pid);
+    }
+  });
+  return out;
+}
+
+function canonicalPeriodClient(list) {
+  if (!list.length) return '';
+  if (list.length === 1) return list[0];
+  const nums = list.map(p => Number(p.replace(/^P/, '')));
+  const cont = nums.every((n, i) => i === 0 || n === nums[i - 1] + 1);
+  return cont ? `${list[0]}-${list[list.length - 1]}` : list.join(',');
+}
+
+function buildDisplayRollClient(students) {
+  const freq = {};
+  students.forEach(s => { const s3 = s.rollNo.slice(-3); freq[s3] = (freq[s3] || 0) + 1; });
+  const map = {};
+  students.forEach(s => {
+    const r = s.rollNo, s3 = r.slice(-3), isLe = /5A/i.test(r), yr = (r.match(/^(\d{2})/) || [])[1] || '';
+    if (freq[s3] > 1) map[r] = yr ? `${yr}${isLe ? 'L' : ''}-${s3}` : r.slice(-5);
+    else if (isLe && yr) map[r] = `${yr}-${s3}`;
+    else map[r] = s3;
+  });
+  return map;
+}
+
+async function startRollCall(overrideParams) {
+  const sub = overrideParams
+    ? ((TAKE_BOOT.assignedSubjects || []).concat(TAKE_BOOT.proxySubjects || [])).find(s => s.subjectId === overrideParams.subjectId)
+    : getSelectedTakeSubject();
+  if (!sub) { showToast('Select a subject first', 'error'); return; }
+
+  const isProxy = overrideParams ? Boolean(overrideParams.isProxy) : document.getElementById('chk-proxy-mode').checked;
+  const proxyReason = overrideParams ? (overrideParams.proxyReason || '') : document.getElementById('inp-proxy-reason').value.trim();
+  if (isProxy && !proxyReason) { showToast('Enter a Proxy / Swap reason first', 'error'); return; }
+
+  const params = overrideParams || {
+    date: document.getElementById('take-date').value,
+    sectionId: sub.sectionId,
+    subjectId: sub.subjectId,
+    subjectLabel: sub.label,
+    category: sub.category,
+    batch: sub.category === 'Lab' ? (document.getElementById('take-batch').value || 'ALL') : 'ALL',
+    period: canonicalPeriodClient(TAKE_STATE.selectedPeriods),
+    hours: Number(document.getElementById('take-hours').value) || 1,
+    topic: document.getElementById('take-topic').value.trim(),
+    allowEdit: document.getElementById('take-allow-edit').checked,
+    isExceptionEdit: document.getElementById('take-ex-edit').checked,
+    isProxy, proxyReason
+  };
+
+  if (!params.period) { showToast('Select at least one period', 'error'); return; }
+  if (!navigator.onLine) {
+    loadOfflineRollCall(params);
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('getRollCallData', [params]);
+    if (res.status === 'duplicate') {
+      const ov = res.overlap;
+      const isHodOrAdmin = CTX.user.baseRole === 'HOD' || CTX.user.baseRole === 'ADMIN';
+      const canEdit = (ov.isOwn && ov.withinGrace) || isHodOrAdmin;
+      openModal('Already Submitted', `
+        <p style="font-size:0.84rem; margin:0 0 10px;">
+          <strong>${escHtml(sub.label)}</strong> (${escHtml(ov.period)}${ov.batch !== 'ALL' ? ' • ' + escHtml(ov.batch) : ''}) on ${escHtml(formatDateDMY(ov.date))} was already submitted by <strong>${escHtml(ov.markedByName)}</strong>.
+        </p>
+        <div class="grid-2" style="margin:0;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          ${canEdit ? `<button type="button" class="btn btn-primary" onclick="closeModal(); startRollCall(${escAttr(JSON.stringify(Object.assign({}, params, { allowEdit: true, isExceptionEdit: !ov.isOwn || !ov.withinGrace })))})">${(!ov.isOwn || !ov.withinGrace) ? 'Exception Edit' : 'Edit Existing'}</button>` : ''}
+        </div>
+      `);
+      return;
+    }
+
+    TAKE_STATE.params = params;
+    TAKE_STATE.students = res.students || [];
+    TAKE_STATE.makeupPool = res.makeupPool || [];
+    TAKE_STATE.lockedOdMap = res.lockedOdMap || {};
+    TAKE_STATE.canOverrideOd = Boolean(res.canOverrideOd);
+    TAKE_STATE.prevPeriod = res.prevPeriod || null;
+    TAKE_STATE.existingSessionKey = res.existing ? res.existing.sessionKey : null;
+    TAKE_STATE.isLateEntry = Boolean(res.isLateEntry);
+    TAKE_STATE.submissionId = 'SUB_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    TAKE_STATE.statuses = {};
+
+    TAKE_STATE.students.forEach(s => {
+      TAKE_STATE.statuses[s.rollNo] = TAKE_STATE.lockedOdMap[s.rollNo] ? 'OD' : 'P';
+    });
+    if (res.existing) {
+      TAKE_STATE.params.hours = res.existing.hours;
+      TAKE_STATE.params.topic = res.existing.topic || '';
+      Object.assign(TAKE_STATE.statuses, res.existing.statuses || {});
+      (res.existing.makeups || []).forEach(m => {
+        if (!TAKE_STATE.students.some(x => x.rollNo === m.rollNo)) {
+          TAKE_STATE.students.push(Object.assign({}, m, { isMakeup: true }));
+        }
+      });
+    }
+    openRollCallScreen();
+    saveDraftLocal();
+  } catch (err) {
+    if (!navigator.onLine) loadOfflineRollCall(params);
+    else handleError(err);
+  } finally { setLoading(false); }
+}
+
+function loadOfflineRollCall(params) {
+  const roster = (TAKE_BOOT && TAKE_BOOT.rosterCache) || [];
+  const secStudents = roster.filter(s => s.sectionId === params.sectionId && (!s.effectiveFrom || params.date >= s.effectiveFrom) && (!s.effectiveTo || params.date <= s.effectiveTo));
+  if (!secStudents.length) { showToast('No cached students for this section offline.', 'error'); return; }
+  const dispMap = buildDisplayRollClient(secStudents);
+  const main = (params.category === 'Lab' && params.batch !== 'ALL') ? secStudents.filter(s => s.batch === params.batch) : secStudents;
+  const mu = (params.category === 'Lab' && params.batch !== 'ALL') ? secStudents.filter(s => s.batch && s.batch !== params.batch) : [];
+
+  const lockedOd = {};
+  (TAKE_BOOT.activeOdGrants || []).forEach(g => {
+    if (g.sectionId === params.sectionId && params.date >= g.fromDate && params.date <= g.toDate) {
+      g.rollNos.forEach(r => { lockedOd[r] = { odId: g.odId, reason: g.reason }; });
+    }
+  });
+
+  TAKE_STATE.params = params;
+  TAKE_STATE.students = main.map(s => ({ ...s, displayRoll: dispMap[s.rollNo] || s.rollNo.slice(-3), isLe: /5A/i.test(s.rollNo), isMakeup: false }));
+  TAKE_STATE.makeupPool = mu.map(s => ({ ...s, displayRoll: dispMap[s.rollNo] || s.rollNo.slice(-3), isLe: /5A/i.test(s.rollNo), isMakeup: false }));
+  TAKE_STATE.lockedOdMap = lockedOd;
+  TAKE_STATE.canOverrideOd = Boolean(CTX && CTX.capabilities && CTX.capabilities.canManageOd);
+  TAKE_STATE.prevPeriod = null;
+  TAKE_STATE.existingSessionKey = null;
+  TAKE_STATE.isLateEntry = false;
+  TAKE_STATE.submissionId = 'SUB_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  TAKE_STATE.statuses = {};
+  TAKE_STATE.students.forEach(s => { TAKE_STATE.statuses[s.rollNo] = lockedOd[s.rollNo] ? 'OD' : 'P'; });
+
+  openRollCallScreen();
+  saveDraftLocal();
+  showToast('Offline mode: loaded cached roster', 'info');
+}
+
+function openRollCallScreen() {
+  ['take', 'od', 'dashboard', 'admin', 'account'].forEach(t => document.getElementById('view-' + t).classList.add('hidden'));
+  document.getElementById('view-confirm').classList.add('hidden');
+  document.getElementById('bottom-nav').classList.add('hidden');
+  document.getElementById('view-rollcall').classList.remove('hidden');
+
+  const p = TAKE_STATE.params;
+  document.getElementById('rc-title').textContent = `${p.subjectLabel || p.subjectId} • ${p.sectionId}${p.batch !== 'ALL' ? ' (' + p.batch + ')' : ''}`;
+  document.getElementById('rc-sub').textContent = `${formatDateDMY(p.date)} • ${p.period} • ${p.hours}h`;
+  document.getElementById('rc-edit-banner').classList.toggle('hidden', !TAKE_STATE.existingSessionKey);
+  document.getElementById('rc-late-banner').classList.toggle('hidden', !TAKE_STATE.isLateEntry);
+
+  const prevBtn = document.getElementById('btn-rc-copy-prev');
+  if (TAKE_STATE.prevPeriod && TAKE_STATE.prevPeriod.period) {
+    prevBtn.classList.remove('hidden');
+    prevBtn.textContent = 'Copy ' + TAKE_STATE.prevPeriod.period;
+  } else prevBtn.classList.add('hidden');
+
+  const muWrap = document.getElementById('rc-makeup-wrap');
+  if (p.category === 'Lab' && TAKE_STATE.makeupPool.length) {
+    muWrap.classList.remove('hidden');
+    document.getElementById('rc-makeup-sel').innerHTML = '<option value="">Select cross-batch Make-Up student…</option>' +
+      TAKE_STATE.makeupPool.map(s => `<option value="${escAttr(s.rollNo)}">${escHtml(s.displayRoll)} — ${escHtml(s.name)} (${escHtml(s.batch)})</option>`).join('');
+  } else muWrap.classList.add('hidden');
+
+  document.getElementById('rc-search').value = '';
+  updateRcToolbarUI();
+  renderRollGrid();
+}
+
+function exitRollCall() {
+  saveDraftLocal();
+  switchTab('take');
+  checkDraftBanner();
+}
+
+function updateRcToolbarUI() {
+  const nBtn = document.getElementById('btn-rc-names');
+  nBtn.textContent = `Names: ${TAKE_STATE.namesOn ? 'ON' : 'OFF'}`;
+  nBtn.classList.toggle('on', TAKE_STATE.namesOn);
+  const oBtn = document.getElementById('btn-rc-od');
+  oBtn.textContent = `OD: ${TAKE_STATE.odMode ? 'ON' : 'OFF'}`;
+  oBtn.classList.toggle('od-on', TAKE_STATE.odMode);
+  document.getElementById('btn-rc-abs').classList.toggle('on', TAKE_STATE.absOnly);
+}
+function toggleRcNames() { TAKE_STATE.namesOn = !TAKE_STATE.namesOn; localStorage.setItem('vmtw_dept_names_on', String(TAKE_STATE.namesOn)); updateRcToolbarUI(); renderRollGrid(); }
+function toggleRcOdMode() { TAKE_STATE.odMode = !TAKE_STATE.odMode; updateRcToolbarUI(); }
+function toggleRcAbsOnly() { TAKE_STATE.absOnly = !TAKE_STATE.absOnly; updateRcToolbarUI(); renderRollGrid(); }
+
+function copyPrevPeriodUI() {
+  if (!TAKE_STATE.prevPeriod) return;
+  TAKE_STATE.students.forEach(s => {
+    if (!s.isMakeup && TAKE_STATE.lockedOdMap[s.rollNo] && !TAKE_STATE.canOverrideOd) return;
+    TAKE_STATE.statuses[s.rollNo] = TAKE_STATE.prevPeriod.statuses[s.rollNo] || 'P';
+  });
+  renderRollGrid(); saveDraftLocal();
+  showToast('Copied ' + TAKE_STATE.prevPeriod.period + ' absentees', 'success');
+}
+
+function markAllRc(st) {
+  TAKE_STATE.students.forEach(s => {
+    if (!s.isMakeup && TAKE_STATE.lockedOdMap[s.rollNo] && !TAKE_STATE.canOverrideOd) return;
+    TAKE_STATE.statuses[s.rollNo] = st;
+  });
+  renderRollGrid(); saveDraftLocal();
+  showToast(`Marked all unlocked students ${st === 'P' ? 'Present' : 'Absent'}`, 'info');
+}
+
+function addMakeupStudentUI() {
+  const roll = document.getElementById('rc-makeup-sel').value;
+  if (!roll || TAKE_STATE.students.some(s => s.rollNo === roll)) return;
+  const found = TAKE_STATE.makeupPool.find(s => s.rollNo === roll);
+  if (found) {
+    TAKE_STATE.students.push({ ...found, isMakeup: true });
+    TAKE_STATE.statuses[found.rollNo] = 'P';
+    renderRollGrid(); saveDraftLocal();
+    showToast('Added Make-Up student', 'success');
+  }
+}
+
+function renderRollGrid() {
+  const grid = document.getElementById('rc-grid');
+  grid.className = TAKE_STATE.namesOn ? 'rc-grid-3' : 'rc-grid-5';
+  const q = String(document.getElementById('rc-search').value || '').trim().toLowerCase();
+  const list = TAKE_STATE.students.filter(s => {
+    const st = TAKE_STATE.statuses[s.rollNo] || 'P';
+    if (TAKE_STATE.absOnly && st === 'P') return false;
+    if (q && !s.rollNo.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  grid.innerHTML = list.map(s => {
+    const st = TAKE_STATE.statuses[s.rollNo] || 'P';
+    const odInfo = !s.isMakeup ? TAKE_STATE.lockedOdMap[s.rollNo] : null;
+    const isLocked = Boolean(odInfo);
+    const cls = st === 'A' ? 'absent' : (st === 'OD' ? 'od' : '');
+    const tagTxt = st === 'OD'
+      ? (odInfo ? ('🔒 ' + odInfo.reason) : 'OD')
+      : (st === 'A' ? 'ABSENT' : 'PRESENT');
+    return `<div class="st-card ${cls} ${isLocked ? 'locked-od' : ''}" data-roll="${escAttr(s.rollNo)}" onclick="tapRollCard(this.dataset.roll)">
+      ${s.isMakeup ? '<span class="st-pill mu">MU</span>' : (isLocked ? '<span class="st-pill lk">🔒</span>' : '')}
+      ${s.isLe ? '<span class="st-pill">LE</span>' : ''}
+      <div class="st-roll">${escHtml(s.displayRoll || s.rollNo.slice(-3))}</div>
+      ${TAKE_STATE.namesOn ? `<div class="st-name">${escHtml(s.name)}</div>` : ''}
+      <div class="st-tag">${escHtml(tagTxt)}</div>
+    </div>`;
+  }).join('') || '<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--muted);">No matching students.</div>';
+  updateRcCounts();
+}
+
+function tapRollCard(rollNo) {
+  const stu = TAKE_STATE.students.find(s => s.rollNo === rollNo);
+  const odInfo = (stu && !stu.isMakeup) ? TAKE_STATE.lockedOdMap[rollNo] : null;
+  if (odInfo && !TAKE_STATE.canOverrideOd) {
+    showToast(`🔒 Hard-Locked OD (${odInfo.reason}). Only Coord/HOD/Admin can change.`, 'error');
+    return;
+  }
+  const cur = TAKE_STATE.statuses[rollNo] || 'P';
+  const next = TAKE_STATE.odMode ? (cur === 'OD' ? 'P' : 'OD') : (cur === 'A' ? 'P' : 'A');
+  TAKE_STATE.statuses[rollNo] = next;
+  if (navigator.vibrate) navigator.vibrate(14);
+  renderRollGrid();
+  saveDraftLocal();
+}
+
+function updateRcCounts() {
+  let p = 0, a = 0, od = 0;
+  TAKE_STATE.students.forEach(s => {
+    const st = TAKE_STATE.statuses[s.rollNo] || 'P';
+    if (st === 'P') p++; else if (st === 'A') a++; else if (st === 'OD') od++;
+  });
+  document.getElementById('rc-cnt-p').textContent = p;
+  document.getElementById('rc-cnt-a').textContent = a;
+  document.getElementById('rc-cnt-od').textContent = od;
+}
+
+function openConfirmScreen() {
+  document.getElementById('view-rollcall').classList.add('hidden');
+  document.getElementById('view-confirm').classList.remove('hidden');
+
+  const p = TAKE_STATE.params;
+  const abs = TAKE_STATE.students.filter(s => TAKE_STATE.statuses[s.rollNo] === 'A');
+  const ods = TAKE_STATE.students.filter(s => TAKE_STATE.statuses[s.rollNo] === 'OD');
+  const pres = TAKE_STATE.students.length - abs.length - ods.length;
+
+  document.getElementById('cf-p').textContent = pres;
+  document.getElementById('cf-a').textContent = abs.length;
+  document.getElementById('cf-od').textContent = ods.length;
+
+  const odOverridden = TAKE_STATE.students.some(s => !s.isMakeup && TAKE_STATE.lockedOdMap[s.rollNo] && TAKE_STATE.statuses[s.rollNo] !== 'OD');
+  const needsReason = Boolean(p.isExceptionEdit || odOverridden);
+  document.getElementById('cf-reason-wrap').classList.toggle('hidden', !needsReason);
+  document.getElementById('cf-reason-lbl').textContent = odOverridden ? 'OD Override / Audit Reason (Required)' : 'Exception Edit Reason (Required)';
+  document.getElementById('cf-reason-inp').value = '';
+
+  const lines = [
+    `*Attendance Report (${p.sectionId})*`,
+    `Date: ${formatDateDMY(p.date)} | ${p.period} (${p.hours}h)`,
+    `Subject: ${p.subjectLabel || p.subjectId}${p.batch !== 'ALL' ? ' (' + p.batch + ')' : ''}`,
+    p.topic ? `Topic: ${p.topic}` : null,
+    `Present: ${pres} | Absent: ${abs.length}${ods.length ? ' | OD: ' + ods.length : ''}`,
+    `Absentees: ${abs.length ? abs.map(s => s.displayRoll).join(', ') : 'None (100% Present)'}`,
+    ods.length ? `OD: ${ods.map(s => s.displayRoll).join(', ')}` : null
+  ].filter(Boolean);
+
+  document.getElementById('cf-wa-text').value = lines.join('\n');
+  updateCfWaLink();
+
+  document.getElementById('cf-abs-preview').innerHTML = abs.length
+    ? `<label>Absent Students (${abs.length})</label><div class="item-card">${abs.map(s => `<div style="font-size:0.8rem; padding:2px 0;"><strong>${escHtml(s.displayRoll)}</strong> — ${escHtml(s.name)}</div>`).join('')}</div>`
+    : '';
+
+  document.getElementById('btn-cf-delete').classList.toggle('hidden', !TAKE_STATE.existingSessionKey);
+  document.getElementById('btn-cf-submit').textContent = TAKE_STATE.existingSessionKey ? 'Update Attendance' : 'Submit Attendance';
+}
+
+function backToRollCall() {
+  document.getElementById('view-confirm').classList.add('hidden');
+  document.getElementById('view-rollcall').classList.remove('hidden');
+}
+function updateCfWaLink() {
+  document.getElementById('cf-wa-link').href = `https://wa.me/?text=${encodeURIComponent(document.getElementById('cf-wa-text').value)}`;
+}
+
+async function commitAttendanceSave() {
+  const p = TAKE_STATE.params;
+  const reason = document.getElementById('cf-reason-inp').value.trim();
+  const odOverridden = TAKE_STATE.students.some(s => !s.isMakeup && TAKE_STATE.lockedOdMap[s.rollNo] && TAKE_STATE.statuses[s.rollNo] !== 'OD');
+  if ((p.isExceptionEdit || odOverridden) && !reason) {
+    showToast('Please enter an Audit Reason before submitting.', 'error');
+    return;
+  }
+
+  const payload = {
+    submissionId: TAKE_STATE.submissionId,
+    date: p.date, sectionId: p.sectionId, subjectId: p.subjectId,
+    batch: p.batch, period: p.period, hours: p.hours, topic: p.topic,
+    allowEdit: Boolean(p.allowEdit || TAKE_STATE.existingSessionKey),
+    isExceptionEdit: Boolean(p.isExceptionEdit),
+    exceptionReason: reason,
+    odOverrideReason: reason,
+    isProxy: Boolean(p.isProxy), proxyReason: p.proxyReason || '',
+    existingSessionKey: TAKE_STATE.existingSessionKey || '',
+    records: TAKE_STATE.students.map(s => ({ rollNo: s.rollNo, status: TAKE_STATE.statuses[s.rollNo] || 'P', isMakeup: Boolean(s.isMakeup) }))
+  };
+
+  if (!navigator.onLine) {
+    queueOfflineSubmission(payload, `${p.subjectLabel} • ${p.sectionId} • ${p.period}`);
+    return;
+  }
+
+  const btn = document.getElementById('btn-cf-submit');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const res = await DeptAPI.call('saveAttendance', [payload]);
+    if (res.status === 'duplicate') {
+      showToast(res.message || 'Already submitted by another faculty.', 'error');
+      return;
+    }
+    localStorage.removeItem(userKey_('draft'));
+    checkDraftBanner();
+    const extra = res.mergedOdRolls && res.mergedOdRolls.length ? ` (${res.mergedOdRolls.length} locked OD preserved)` : '';
+    showToast(`Saved ${res.savedCount} records!${extra}`, 'success');
+    TAKE_STATE.selectedPeriods = [];
+    document.getElementById('take-allow-edit').checked = false;
+    document.getElementById('take-ex-edit').checked = false;
+    switchTab('take');
+    loadTakeBootstrap(false);
+  } catch (err) {
+    if (!navigator.onLine) queueOfflineSubmission(payload, `${p.subjectLabel} • ${p.sectionId} • ${p.period}`);
+    else handleError(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = TAKE_STATE.existingSessionKey ? 'Update Attendance' : 'Submit Attendance';
+  }
+}
+
+function queueOfflineSubmission(payload, label) {
+  const q = getOfflineQueue().filter(it => it.payload.submissionId !== payload.submissionId);
+  q.push({ label, queuedAt: new Date().toISOString(), payload });
+  setOfflineQueue(q);
+  localStorage.removeItem(userKey_('draft'));
+  checkDraftBanner();
+  showToast('Saved offline — will auto-sync when online!', 'success');
+  switchTab('take');
+  refreshSubmittedPeriodsUI();
+}
+
+async function syncOfflineQueue(manual) {
+  const q = getOfflineQueue();
+  if (!q.length || !navigator.onLine || SYNC_IN_PROGRESS) return;
+  SYNC_IN_PROGRESS = true;
+  const btn = document.getElementById('btn-sync-now');
+  if (btn) { btn.disabled = true; btn.textContent = 'Syncing…'; }
+  let synced = 0;
+  try {
+    while (getOfflineQueue().length > 0 && navigator.onLine) {
+      const cur = getOfflineQueue();
+      const item = cur[0];
+      const res = await DeptAPI.call('saveAttendance', [item.payload]);
+      if (res.status === 'duplicate') {
+        showToast(`Skipped "${item.label}" — already submitted online.`, 'error');
+      }
+      cur.shift();
+      setOfflineQueue(cur);
+      synced++;
+    }
+    if (synced > 0) {
+      showToast(`Synced ${synced} offline session(s)!`, 'success');
+      loadTakeBootstrap(false);
+    }
+  } catch (err) {
+    if (manual) handleError(err);
+  } finally {
+    SYNC_IN_PROGRESS = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Sync Now'; }
+  }
+}
+
+async function deleteFromConfirmUI() {
+  if (!TAKE_STATE.existingSessionKey) return;
+  const reason = document.getElementById('cf-reason-inp').value.trim() || 'Deleted from roll call';
+  setLoading(true);
+  try {
+    await DeptAPI.call('deleteAttendanceSession', [TAKE_STATE.existingSessionKey, TAKE_STATE.params.sectionId, reason]);
+    localStorage.removeItem(userKey_('draft'));
+    checkDraftBanner();
+    showToast('Session deleted!', 'success');
+    switchTab('take');
+    loadTakeBootstrap(false);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function loadRecentSessionsUI() {
+  const el = document.getElementById('take-recent-list');
+  if (!el || !navigator.onLine) return;
+  try {
+    const list = await DeptAPI.call('listRecentSessions', [{ limit: 15 }]);
+    el.innerHTML = (list || []).map(s => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escHtml(s.subjectLabel)} • ${escHtml(s.sectionId)}${s.batch !== 'ALL' ? ' (' + escHtml(s.batch) + ')' : ''}</div>
+            <div class="item-meta">${escHtml(formatDateDMY(s.date))} • <strong>${escHtml(s.period)}</strong> (${s.hours}h) • By ${escHtml(s.markedByName)}${s.isLateEntry ? ' • <strong style="color:var(--amber);">LATE</strong>' : ''}${s.frozen ? ' • <strong>FROZEN</strong>' : ''}</div>
+            ${s.topic ? `<div class="item-meta">Topic: ${escHtml(s.topic)}</div>` : ''}
+          </div>
+          ${s.canEdit ? `<button type="button" class="btn btn-outline btn-sm" onclick="editRecentSession(${escAttr(JSON.stringify(s))})">${s.requiresExceptionReason ? 'Exception Edit' : 'Edit'}</button>` : ''}
+        </div>
+      </div>`).join('') || '<div style="font-size:0.8rem; color:var(--muted);">No sessions logged yet.</div>';
+  } catch (e) {}
+}
+
+function editRecentSession(s) {
+  startRollCall({
+    date: s.date, sectionId: s.sectionId, subjectId: s.subjectId, subjectLabel: s.subjectLabel,
+    category: s.batch !== 'ALL' ? 'Lab' : 'Core', batch: s.batch, period: s.period,
+    hours: s.hours, topic: s.topic, allowEdit: true, isExceptionEdit: Boolean(s.requiresExceptionReason),
+    isProxy: false, proxyReason: ''
+  });
+}
+
+/* ==================== OD GRANTS TAB ==================== */
+function initOdTab() {
+  const today = (TAKE_BOOT && TAKE_BOOT.today) || (CTX && CTX.today) || '';
+  if (!document.getElementById('od-from').value && today) document.getElementById('od-from').value = today;
+  if (!document.getElementById('od-to').value && today) document.getElementById('od-to').value = today;
+  loadOdGrantsUI();
+}
+
+async function loadOdGrantsUI() {
+  setLoading(true);
+  try {
+    const list = await DeptAPI.call('listOdGrants', [{ status: 'ALL' }]);
+    document.getElementById('od-grants-list').innerHTML = (list || []).map(g => `
+      <div class="item-card ${g.status !== 'ACTIVE' ? 'muted' : ''}">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escHtml(g.reason)} <span class="mono" style="font-size:0.74rem; color:var(--muted);">(${escHtml(g.odId)})</span></div>
+            <div class="item-meta">
+              <strong>${escHtml(g.sectionId)}</strong> • ${escHtml(formatDateDMY(g.fromDate))}${g.toDate !== g.fromDate ? ' → ' + escHtml(formatDateDMY(g.toDate)) : ''} • Periods: <strong>${escHtml(g.periods)}</strong>
+            </div>
+            <div class="item-meta">Students (${g.rollNos.length}): <span class="mono">${escHtml(g.rollNos.join(', '))}</span></div>
+            <div class="item-meta">By ${escHtml(g.grantedByName)}${g.proofRef ? ' • Ref: ' + escHtml(g.proofRef) : ''}</div>
+          </div>
+          <span class="role-badge ${g.status === 'ACTIVE' ? 'blue' : 'red'}">${escHtml(g.status)}</span>
+        </div>
+        ${g.status === 'ACTIVE' && g.canManage ? `<div class="item-actions"><button type="button" class="btn btn-red btn-sm" data-id="${escAttr(g.odId)}" onclick="revokeOdGrantUI(this.dataset.id)">Revoke OD</button></div>` : ''}
+      </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No OD grants yet.</div>';
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function previewOdGrantUI() {
+  const payload = {
+    fromDate: document.getElementById('od-from').value,
+    toDate: document.getElementById('od-to').value || document.getElementById('od-from').value,
+    periods: document.getElementById('od-periods').value.trim() || 'ALL',
+    rollNos: document.getElementById('od-rolls').value.trim(),
+    reason: document.getElementById('od-reason').value.trim(),
+    proofRef: document.getElementById('od-proof').value.trim(),
+    patchRetroactive: document.getElementById('od-patch').checked
+  };
+  setLoading(true);
+  try {
+    const prev = await DeptAPI.call('previewOdGrant', [payload]);
+    const sessHtml = prev.sessions && prev.sessions.length
+      ? prev.sessions.map(s => `<div style="font-size:0.78rem;">• ${escHtml(s.sectionId)} • ${escHtml(formatDateDMY(s.date))} ${escHtml(s.period)} (${escHtml(s.subjectLabel)}) — <strong>${s.count}</strong> row(s)</div>`).join('')
+      : '<div style="font-size:0.78rem; color:var(--muted);">No past submitted rows need patching (will apply forward automatically).</div>';
+
+    openModal('Confirm Pre-Approved OD Grant', `
+      <div class="item-card">
+        <strong>${prev.totalStudents} student(s)</strong> across <strong>${escHtml(prev.sections.join(', '))}</strong><br>
+        Dates: ${escHtml(formatDateDMY(prev.fromDate))} to ${escHtml(formatDateDMY(prev.toDate))} • Periods: <strong>${escHtml(prev.periods)}</strong><br>
+        Reason: <strong>${escHtml(prev.reason)}</strong>
+      </div>
+      <div style="margin:8px 0;">
+        <label>Retroactive Patch Preview (${prev.patchCount} row(s) will upgrade to OD)</label>
+        ${sessHtml}
+        ${prev.frozenSkippedCount ? `<div style="color:var(--amber); font-size:0.76rem; margin-top:4px;">${prev.frozenSkippedCount} frozen row(s) skipped.</div>` : ''}
+      </div>
+      <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="confirmCreateOdUI(${escAttr(JSON.stringify(payload))})">Grant OD Now</button>
+      </div>
+    `);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function confirmCreateOdUI(payload) {
+  closeModal();
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('createOdGrant', [payload]);
+    showToast(`OD Granted! Patched ${res.totalPatched} past row(s).`, 'success');
+    document.getElementById('od-rolls').value = '';
+    document.getElementById('od-reason').value = '';
+    document.getElementById('od-proof').value = '';
+    loadOdGrantsUI();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function revokeOdGrantUI(odId) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('revokeOdGrant', [odId, 'Revoked via app']);
+    showToast(`OD ${odId} revoked (future pre-fill stopped).`, 'success');
+    if (res.existingOdRows > 0) {
+      openModal('Revert Already-Submitted OD Rows?', `
+        <p style="font-size:0.84rem; margin:0 0 10px;">There are <strong>${res.existingOdRows}</strong> already-submitted attendance row(s) marked OD under this grant. Leave them as OD, or revert them?</p>
+        <div style="margin-bottom:9px;"><label>Reason for Revert</label><input type="text" id="rev-od-reason" value="OD grant cancelled"></div>
+        <div class="grid-3" style="margin:0;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">Keep OD</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="runRevertOdRowsUI('${escAttr(odId)}', 'A')">Revert → A</button>
+          <button type="button" class="btn btn-green btn-sm" onclick="runRevertOdRowsUI('${escAttr(odId)}', 'P')">Revert → P</button>
+        </div>
+      `);
+    }
+    loadOdGrantsUI();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function runRevertOdRowsUI(odId, targetSt) {
+  const reason = document.getElementById('rev-od-reason').value.trim() || 'OD revoked';
+  closeModal();
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('revertOdGrantRows', [odId, targetSt, reason]);
+    showToast(`Reverted ${res.reverted} row(s) to ${targetSt}.`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: TIMETABLE & ROLLUP ==================== */
+async function initAdminTimetable() {
+  if (!ADMIN_SECTIONS.length) {
+    try { ADMIN_SECTIONS = await DeptAPI.call('listSections', []) || []; } catch (e) {}
+  }
+  if (!ADMIN_SUBJECTS.length) {
+    try { ADMIN_SUBJECTS = await DeptAPI.call('listSubjects', []) || []; } catch (e) {}
+  }
+  if (!ADMIN_USERS.length) {
+    try { ADMIN_USERS = await DeptAPI.call('listUsers', []) || []; } catch (e) {}
+  }
+  const sel = document.getElementById('tt-filter-sec');
+  const prev = sel.value || 'ALL';
+  sel.innerHTML = '<option value="ALL">All Sections</option>' + ADMIN_SECTIONS.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+  sel.value = prev;
+  loadAdminTimetable();
+}
+
+async function loadAdminTimetable() {
+  setLoading(true);
+  try {
+    ADMIN_TT = await DeptAPI.call('listTimetable', [{ sectionId: document.getElementById('tt-filter-sec').value }]) || [];
+    const dayOrder = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+    ADMIN_TT.sort((a, b) => (dayOrder[a.day] || 9) - (dayOrder[b.day] || 9) || a.period.localeCompare(b.period));
+    document.getElementById('tt-admin-list').innerHTML = ADMIN_TT.map(sl => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escHtml(sl.day)} • ${escHtml(sl.period)} — ${escHtml(sl.subjectLabel)}</div>
+            <div class="item-meta"><strong>${escHtml(sl.sectionId)}</strong>${sl.batch !== 'ALL' ? ' • Batch ' + escHtml(sl.batch) : ''} • ${escHtml(sl.facultyName || 'Unassigned')}${sl.room ? ' • ' + escHtml(sl.room) : ''}</div>
+          </div>
+          <button type="button" class="btn btn-red btn-sm" data-id="${escAttr(sl.slotId)}" onclick="deleteTtSlotUI(this.dataset.id)">Del</button>
+        </div>
+      </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No timetable slots configured yet.</div>';
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function openTtSlotModal() {
+  const secOpts = ADMIN_SECTIONS.filter(s => s.active).map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+  const facOpts = '<option value="">Auto (Subject Faculty)</option>' + ADMIN_USERS.filter(u => u.active).map(u => `<option value="${escAttr(u.userId)}">${escHtml(u.name)} (${escHtml(u.userId)})</option>`).join('');
+  openModal('Add Timetable Slot', `
+    <div class="grid-2 stack-sm">
+      <div><label>Day</label><select id="ttm-day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option></select></div>
+      <div><label>Period(s)</label><input type="text" id="ttm-period" placeholder="P1 or P3-P4"></div>
+    </div>
+    <div class="grid-2 stack-sm">
+      <div><label>Section</label><select id="ttm-sec" onchange="syncTtModalSubjects()">${secOpts}</select></div>
+      <div><label>Subject</label><select id="ttm-sub"></select></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Batch</label><input type="text" id="ttm-batch" value="ALL" placeholder="ALL / A1"></div>
+      <div><label>Faculty</label><select id="ttm-fac">${facOpts}</select></div>
+      <div><label>Room</label><input type="text" id="ttm-room" placeholder="Optional"></div>
+    </div>
+    <div id="ttm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="saveTtSlotUI()">Save Slot</button>
+  `);
+  syncTtModalSubjects();
+}
+
+function syncTtModalSubjects() {
+  const sec = document.getElementById('ttm-sec').value;
+  const subs = ADMIN_SUBJECTS.filter(s => !s.archived && s.sectionId === sec);
+  document.getElementById('ttm-sub').innerHTML = subs.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} (${escHtml(s.category)})</option>`).join('') || '<option value="">No subjects in section</option>';
+}
+
+async function saveTtSlotUI() {
+  setLoading(true);
+  try {
+    await DeptAPI.call('saveTimetableSlot', [{
+      day: document.getElementById('ttm-day').value,
+      period: document.getElementById('ttm-period').value.trim(),
+      sectionId: document.getElementById('ttm-sec').value,
+      subjectId: document.getElementById('ttm-sub').value,
+      batch: document.getElementById('ttm-batch').value.trim() || 'ALL',
+      facultyId: document.getElementById('ttm-fac').value,
+      room: document.getElementById('ttm-room').value.trim()
+    }]);
+    closeModal();
+    showToast('Timetable slot saved!', 'success');
+    loadAdminTimetable();
+  } catch (err) { handleError(err, 'ttm-err'); }
+  finally { setLoading(false); }
+}
+
+async function deleteTtSlotUI(slotId) {
+  setLoading(true);
+  try {
+    await DeptAPI.call('deleteTimetableSlot', [slotId]);
+    showToast('Slot removed', 'success');
+    loadAdminTimetable();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function openImportTtCsvModal() {
+  openModal('Import Master Timetable CSV', `
+    <div class="note-box">
+      Columns: <code>Day</code>, <code>Period</code> (e.g., <code>P1</code> or <code>P3-P4</code>), <code>Section_ID</code> (or <code>II-ECE-A</code>), <code>Subject</code>, optional <code>Batch</code>, <code>Faculty_ID</code>, <code>Room</code>.
+    </div>
+    <input type="file" id="tt-csv-file" accept=".csv" style="margin-bottom:10px;">
+    <div id="tt-csv-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="runImportTtCsvUI()">Import Timetable CSV</button>
+  `);
+}
+
+function runImportTtCsvUI() {
+  const f = document.getElementById('tt-csv-file').files[0];
+  if (!f) { document.getElementById('tt-csv-err').textContent = 'Choose a .csv file first.'; return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    setLoading(true);
+    try {
+      const res = await DeptAPI.call('importTimetableCsv', [reader.result]);
+      closeModal();
+      showToast(`Imported ${res.added} slot(s), skipped ${res.skipped}.`, 'success');
+      loadAdminTimetable();
+    } catch (err) { handleError(err, 'tt-csv-err'); }
+    finally { setLoading(false); }
+  };
+  reader.readAsText(f);
+}
+
+async function recomputeRollupUI(sectionId) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('recomputeSectionRollup', [sectionId]);
+    showToast(`Rebuilt ${res.sectionId} rollup (${res.students} students, ${res.rowsScanned} rows)!`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
 </script>
 </body>
 </html>
