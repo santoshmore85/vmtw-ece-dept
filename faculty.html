@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0)</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-border: rgba(148, 163, 184, 0.38);
+      --text: #0f172a;
+      --muted: #475569;
+      --input-bg: #f1f5f9;
+      --border: #b6c2d2;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent-text: #4338ca;
+      --pill-bg: rgba(79, 70, 229, 0.14);
+      --pill-border: rgba(79, 70, 229, 0.34);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-grad: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+        --card-bg: rgba(26, 36, 56, 0.92);
+        --card-border: rgba(148, 163, 184, 0.28);
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --input-bg: rgba(15, 23, 42, 0.92);
+        --border: #475569;
+        --accent-text: #c7d2fe;
+        --pill-bg: rgba(129, 140, 248, 0.24);
+        --pill-border: rgba(129, 140, 248, 0.48);
+        --green: #4ade80;
+        --green-bg: rgba(22, 163, 74, 0.24);
+        --red: #f87171;
+        --red-bg: rgba(220, 38, 38, 0.28);
+        --amber: #fbbf24;
+        --amber-bg: rgba(217, 119, 6, 0.25);
+        --blue: #60a5fa;
+        --blue-bg: rgba(37, 99, 235, 0.28);
+        --nav-bg: rgba(15, 23, 42, 0.96);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+      input, select, textarea { color-scheme: dark; }
+      .bnav-item.active { background: rgba(129, 140, 248, 0.22); color: #a5b4fc; }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad); background-attachment: fixed; color: var(--text);
+      min-height: 100vh; padding: 10px 10px 92px;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Header & Cards */
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; margin-bottom: 10px; border-radius: 16px;
+      background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: var(--shadow);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.78rem;
+      letter-spacing: 0.02em; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.35);
+    }
+    .brand-title { font-weight: 800; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-badge {
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 800;
+      background: var(--pill-bg); color: var(--accent-text); border: 1px solid var(--pill-border);
+    }
+    .role-badge.green { background: var(--green-bg); color: var(--green); border-color: rgba(22, 163, 74, 0.35); }
+    .role-badge.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(217, 119, 6, 0.35); }
+    .role-badge.red { background: var(--red-bg); color: var(--red); border-color: rgba(220, 38, 38, 0.35); }
+    .role-badge.blue { background: var(--blue-bg); color: var(--blue); border-color: rgba(37, 99, 235, 0.35); }
+
+    .glass-card {
+      background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border); border-radius: 16px; padding: 14px;
+      box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .section-head {
+      display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 0.94rem; margin-bottom: 10px;
+    }
+    .section-head::before {
+      content: ''; display: inline-block; width: 4px; height: 15px; border-radius: 4px; background: var(--primary);
+    }
+    .card-hdr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+
+    /* Forms & Buttons */
+    label {
+      display: block; font-size: 0.69rem; font-weight: 700; color: var(--muted);
+      margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="file"], textarea {
+      width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 0.88rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--muted); cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; padding: 4px 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 460px) { .grid-2.stack-sm { grid-template-columns: 1fr; } }
+
+    .btn {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.75rem; width: auto; border-radius: 9px; }
+    .icon-btn {
+      width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-size: 0.96rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Banners & Tabs */
+    .banner {
+      border-radius: 12px; padding: 9px 12px; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); }
+    .banner.red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+    .banner.blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue); }
+
+    .sub-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 11px;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tab {
+      border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.78rem;
+      padding: 7px 11px; border-radius: 9px; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+    .sub-tab.active { background: var(--primary); color: #fff; }
+
+    /* Chips & Checkboxes */
+    .chk-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; margin: 6px 0; cursor: pointer; }
+    .chk-row input[type="checkbox"] { width: auto; accent-color: var(--primary); }
+    .chip-group {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 8px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); min-height: 40px; align-items: center;
+    }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* List Cards & Stats */
+    .stat-tile {
+      border-radius: 12px; padding: 10px 8px; text-align: center;
+      border: 1px solid var(--border); background: var(--input-bg);
+    }
+    .stat-tile .num { font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+    .stat-tile .lbl { font-size: 0.64rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    .item-card {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); margin-bottom: 8px;
+    }
+    .item-card.muted { opacity: 0.68; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .item-title { font-weight: 800; font-size: 0.88rem; }
+    .item-meta { font-size: 0.74rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: 0.04em; }
+
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+    th, td { border: 1px solid var(--border); padding: 6px 7px; text-align: left; vertical-align: top; }
+    th { background: var(--pill-bg); color: var(--accent-text); font-weight: 800; white-space: nowrap; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border); padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); z-index: 60;
+    }
+    .bottom-nav-inner { max-width: 780px; margin: 0 auto; display: flex; gap: 6px; }
+    .bnav-item {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px 4px; border-radius: 13px; font-size: 0.72rem; font-weight: 700; cursor: pointer; gap: 2px;
+    }
+    .bnav-item .bico { font-size: 1.24rem; line-height: 1.1; }
+    .bnav-item.active { background: var(--pill-bg); color: var(--accent-text); }
+
+    /* Login Box */
+    .login-box { max-width: 380px; margin: 36px auto; }
+    .login-logo {
+      width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 10px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.05rem;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    details { border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; background: var(--input-bg); }
+    summary { font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--muted); }
+
+    /* Modals & Toasts */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 120;
+    }
+    .modal-box { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; margin-bottom: 0; }
+    .toast-wrap {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 160;
+      display: flex; flex-direction: column; gap: 6px; width: min(92vw, 390px); pointer-events: none;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px;
+      font-size: 0.82rem; font-weight: 700; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+    .loader-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 200;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4, #4f46e5); background-size: 200% 100%;
+      animation: slideLoad 1.1s linear infinite;
+    }
+    @keyframes slideLoad { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .credit-line { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
+    .note-box {
+      border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45;
+      background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--text); margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+<div id="loader-bar" class="loader-bar hidden"></div>
+<div id="toast-wrap" class="toast-wrap"></div>
+
+<div class="container">
+  <!-- LOGIN SCREEN -->
+  <div id="screen-login" class="glass-card login-box">
+    <div class="login-logo">ECE</div>
+    <h2 style="text-align:center; margin:0 0 4px; font-size:1.25rem;">ECE Dept Attendance</h2>
+    <p id="login-sub" style="text-align:center; margin:0 0 12px; font-size:0.78rem; color:var(--muted);">VMTW • Multi-Faculty Portal (DEPT-v1.0.0)</p>
+    <div id="login-clone-banner" class="banner amber hidden">Warm-Standby Backup Server</div>
+
+    <div style="margin-bottom:9px;">
+      <label for="login-id">Staff ID or Email</label>
+      <input type="text" id="login-id" autocomplete="username" placeholder="e.g., ADMIN01 or name@vmtw.in">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label for="login-pin">PIN / Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-pin" autocomplete="current-password" placeholder="Enter your PIN or password">
+        <button type="button" class="pw-eye" onclick="togglePwVis('login-pin', this)">Show</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-login" onclick="doLogin()">Sign In</button>
+    <div id="login-err" style="color:var(--red); font-size:0.8rem; margin-top:8px; text-align:center; font-weight:600;"></div>
+
+    <details id="api-url-details" style="margin-top:14px;">
+      <summary>Server Connection (Apps Script /exec URL)</summary>
+      <div style="margin-top:8px;">
+        <input type="text" id="inp-api-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.76rem; margin-bottom:7px;">
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="saveApiUrlUI()">Save Server URL</button>
+      </div>
+    </details>
+    <div id="login-credit" class="credit-line">DEPT-v1.0.0 • Separate from SF-v13.0.1</div>
+  </div>
+
+  <!-- MAIN AUTHENTICATED SHELL -->
+  <div id="app-shell" class="hidden">
+    <div class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">ECE</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="hdr-title">ECE Dept Attendance</div>
+          <div class="brand-sub">
+            <span id="hdr-user">Staff</span>
+            <span id="hdr-roles"></span>
+            <span style="opacity:0.85;">DEPT-v1.0.0</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="icon-btn" title="Refresh" onclick="refreshContext(true)">↻</button>
+        <button type="button" class="icon-btn" title="Sign Out" onclick="confirmLogout()">⎋</button>
+      </div>
+    </div>
+
+    <div id="banner-clone" class="banner amber hidden">
+      <span>⚠️ Running on Warm-Standby Backup Clone</span>
+    </div>
+    <div id="banner-update" class="banner blue hidden">
+      <span id="banner-update-txt">New app version available.</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="forceClientRefresh()">Refresh</button>
+    </div>
+
+    <!-- TAB 1: TAKE (Phase 2 Preview with Live Assigned Subjects) -->
+    <div id="view-take" class="hidden">
+      <div class="glass-card">
+        <div class="section-head">My Teaching Load</div>
+        <div class="note-box">
+          <strong>Phase 1 Active:</strong> Admin setup, staff logins, sections, subjects/CRT, and student master are live. Faculty Roll Call, Hard-Locked OD Grants, and Offline Sync arrive in <strong>Phase 2</strong>.
+        </div>
+        <div id="take-subjects-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DASHBOARD (Coord / HOD / Admin — Phase 3 Preview + Audit Log for HOD) -->
+    <div id="view-dashboard" class="hidden">
+      <div class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Department Overview</div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-hod-audit" onclick="openAuditPreviewForHod()">Audit Log</button>
+        </div>
+        <div class="note-box">
+          <strong>Scope:</strong> You can view <span id="dash-scope-txt"></span>. Pending-period alerts, Day-Order overrides, and consolidated shortage tables (with Classes Needed for 75%) arrive in <strong>Phase 3</strong>.
+        </div>
+        <div id="dash-sections-grid"></div>
+      </div>
+      <div id="hod-audit-card" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Recent Audit Log (Read-Only)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('hod-audit-card').classList.add('hidden')">Hide</button>
+        </div>
+        <div id="hod-audit-body" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ADMIN CONTROL PLANE (100% LIVE IN PHASE 1) -->
+    <div id="view-admin" class="hidden">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" id="atab-users" onclick="switchAdminSub('users')">Users</button>
+        <button type="button" class="sub-tab" id="atab-sections" onclick="switchAdminSub('sections')">Sections</button>
+        <button type="button" class="sub-tab" id="atab-subjects" onclick="switchAdminSub('subjects')">Subjects / CRT</button>
+        <button type="button" class="sub-tab" id="atab-students" onclick="switchAdminSub('students')">Students</button>
+        <button type="button" class="sub-tab" id="atab-settings" onclick="switchAdminSub('settings')">Settings</button>
+        <button type="button" class="sub-tab" id="atab-logs" onclick="switchAdminSub('logs')">Audit Log</button>
+      </div>
+
+      <!-- ADMIN: USERS -->
+      <div id="apane-users" class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Faculty &amp; Roles</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal(null)">+ Add Staff</button>
+        </div>
+        <input type="text" id="usr-search" placeholder="Search staff ID, name, or email..." oninput="renderUsersList()" style="margin-bottom:10px;">
+        <div id="usr-list"></div>
+      </div>
+
+      <!-- ADMIN: SECTIONS -->
+      <div id="apane-sections" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Sharded Sections</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCreateSectionModal()">+ Add Section</button>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px;">
+          Each section gets its own Google Spreadsheet (fast concurrent writes) and a 10-character passcode for the Phase 4 encrypted student portal.
+        </p>
+        <div id="sec-list"></div>
+      </div>
+
+      <!-- ADMIN: SUBJECTS / CRT -->
+      <div id="apane-subjects" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Subjects, Labs &amp; CRT / Non-Core</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openSubjectModal(null)">+ Add Subject</button>
+        </div>
+        <div class="grid-2 stack-sm" style="margin-bottom:10px;">
+          <div>
+            <label>Filter by Section</label>
+            <select id="sub-filter-sec" onchange="renderSubjectsList()"></select>
+          </div>
+          <div>
+            <label>Show Archived</label>
+            <select id="sub-filter-arch" onchange="renderSubjectsList()">
+              <option value="active">Active Only</option>
+              <option value="all">Include Archived</option>
+            </select>
+          </div>
+        </div>
+        <div id="sub-list"></div>
+      </div>
+
+      <!-- ADMIN: STUDENTS MASTER -->
+      <div id="apane-students" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Students Master</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openImportCsvModal()">Import CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openStudentModal(null)">+ Add Student</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:9px;">
+          <div>
+            <label>Section</label>
+            <select id="stu-filter-sec" onchange="loadAdminStudents()"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="stu-filter-status" onchange="loadAdminStudents()">
+              <option value="ALL">All</option>
+              <option value="Active" selected>Active</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Transferred">Transferred</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%; height:38px;" onclick="exportStudentsCsvUI()">Export CSV</button>
+          </div>
+        </div>
+        <input type="text" id="stu-search" placeholder="Search Roll No. or Name..." oninput="renderStudentsList()" style="margin-bottom:8px;">
+        <div id="stu-count" style="font-size:0.74rem; color:var(--muted); font-weight:700; margin-bottom:8px;"></div>
+        <div id="stu-list"></div>
+      </div>
+
+      <!-- ADMIN: SETTINGS & ROLLOUT -->
+      <div id="apane-settings" class="hidden">
+        <div class="glass-card">
+          <div class="section-head">5-Second Faculty Onboarding Link</div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0 0 8px;">
+            Share this link on your faculty WhatsApp group. Tapping it saves the server URL automatically on each phone and clears it from the address bar.
+          </p>
+          <input type="text" id="onboard-url-box" readonly style="font-size:0.74rem; margin-bottom:8px;">
+          <div class="grid-2" style="margin-bottom:6px;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="copyTextValue(document.getElementById('onboard-url-box').value, 'Onboarding link copied!')">Copy Setup Link</button>
+            <a id="onboard-wa-link" class="btn btn-green btn-sm" style="width:100%;" target="_blank" rel="noopener">Share on WhatsApp</a>
+          </div>
+          <div style="font-size:0.72rem; color:var(--muted);">
+            Tip: For a printed QR code, open this link in Chrome/Edge and use the browser's built-in <strong>Create QR code</strong> button rather than third-party QR websites.
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">System Status</div>
+          <div id="sys-status-grid" class="grid-3"></div>
+          <div id="sys-links" style="font-size:0.78rem; line-height:1.6;"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">Academic &amp; Control Settings</div>
+          <div style="margin-bottom:9px;"><label>College Name</label><input type="text" id="cfg-college"></div>
+          <div class="grid-2 stack-sm">
+            <div><label>Department Name</label><input type="text" id="cfg-dept"></div>
+            <div><label>Academic Year</label><input type="text" id="cfg-ay"></div>
+          </div>
+          <div class="grid-3">
+            <div><label>Detention %</label><input type="number" id="cfg-det" min="1" max="100"></div>
+            <div><label>Safe %</label><input type="number" id="cfg-cond" min="1" max="100"></div>
+            <div><label>Grace Hrs</label><input type="number" id="cfg-grace" min="0" max="720"></div>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div>
+              <label>Freeze Dates On/Before (Exam Lock)</label>
+              <input type="date" id="cfg-freeze">
+            </div>
+            <div>
+              <label>Master Lab Batches</label>
+              <input type="text" id="cfg-batches" placeholder="A1, A2, B1, B2">
+            </div>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div>
+              <label>Min Client Version (Force Refresh)</label>
+              <input type="text" id="cfg-min-ver" placeholder="DEPT-v1.0.0">
+            </div>
+            <div>
+              <label>Footer Credit Line</label>
+              <input type="text" id="cfg-credit">
+            </div>
+          </div>
+          <div style="margin-bottom:9px;">
+            <label>Student Photos Drive Folder ID (or URL)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="cfg-photo-folder" placeholder="Drive Folder ID">
+              <button type="button" class="btn btn-outline btn-sm" onclick="bumpPhotosUI()">Refresh Cache</button>
+            </div>
+            <div id="cfg-photo-ver-txt" style="font-size:0.72rem; color:var(--muted); margin-top:4px;"></div>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div><label>Backup Email (Warm-Standby Clone)</label><input type="email" id="cfg-backup-email" placeholder="personal@gmail.com"></div>
+            <div>
+              <label>Backup Schedule</label>
+              <select id="cfg-backup-freq">
+                <option value="daily">Daily (5 PM)</option>
+                <option value="weekly">Weekly (Fri 5 PM)</option>
+                <option value="off">Off (Manual Only)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div><label>GitHub Username (Portal Repo)</label><input type="text" id="cfg-gh-owner" placeholder="e.g., santhoshmore"></div>
+            <div><label>GitHub Repo Name</label><input type="text" id="cfg-gh-repo" placeholder="e.g., vmtw-ece-dept"></div>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div><label>GitHub Branch</label><input type="text" id="cfg-gh-branch" placeholder="main"></div>
+            <div><label>GitHub Fine-Grained Token</label><input type="password" id="cfg-gh-token" autocomplete="new-password" placeholder="Blank = keep saved"></div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveSettingsUI()">Save Settings</button>
+        </div>
+      </div>
+
+      <!-- ADMIN: AUDIT LOG -->
+      <div id="apane-logs" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Audit Log (Latest 100 Events)</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminAuditLog()">↻ Refresh</button>
+        </div>
+        <div id="admin-audit-body" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ACCOUNT -->
+    <div id="view-account" class="hidden">
+      <div class="glass-card">
+        <div class="section-head">My Account</div>
+        <div id="acct-summary" style="font-size:0.84rem; line-height:1.6; margin-bottom:12px;"></div>
+        <button type="button" class="btn btn-outline" style="margin-bottom:8px;" onclick="openChangePinModal(false)">Change PIN / Password</button>
+        <button type="button" class="btn btn-red" onclick="confirmLogout()">Sign Out</button>
+      </div>
+      <div class="glass-card">
+        <div class="section-head">Device &amp; Server Info</div>
+        <div id="acct-server-info" style="font-size:0.78rem; color:var(--muted); line-height:1.55; margin-bottom:8px;"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="forceClientRefresh()">Clear PWA Cache &amp; Reload</button>
+      </div>
+      <div id="acct-credit" class="credit-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav hidden" id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button type="button" class="bnav-item" id="nav-take" onclick="switchTab('take')"><span class="bico">✓</span><span>Take</span></button>
+    <button type="button" class="bnav-item hidden" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="bico">📊</span><span>Dashboard</span></button>
+    <button type="button" class="bnav-item hidden" id="nav-admin" onclick="switchTab('admin')"><span class="bico">⚙</span><span>Admin</span></button>
+    <button type="button" class="bnav-item" id="nav-account" onclick="switchTab('account')"><span class="bico">👤</span><span>Account</span></button>
+  </div>
+</div>
+
+<!-- GENERIC MODAL -->
+<div id="app-modal" class="modal-bg hidden" onclick="if(event.target===this && MODAL_DISMISSABLE) closeModal()">
+  <div class="glass-card modal-box">
+    <div class="card-hdr-row" style="margin-bottom:8px;">
+      <strong id="modal-title" style="font-size:1rem;"></strong>
+      <button type="button" id="modal-close-x" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
+const CLIENT_VERSION = 'DEPT-v1.0.0';
+const STORE_KEYS = {
+  apiUrl: 'vmtw_dept_api_url',
+  token: 'vmtw_dept_token',
+  photoVer: 'vmtw_dept_photo_ver'
+};
+
+let CTX = null;
+let ADMIN_USERS = [];
+let ADMIN_SECTIONS = [];
+let ADMIN_SUBJECTS = [];
+let ADMIN_STUDENTS = [];
+let MODAL_DISMISSABLE = true;
+let CURRENT_ADMIN_SUB = 'users';
+
+/* ==================== DeptAPI ADAPTER (Swap this object for Supabase/Firebase later) ==================== */
+const DeptAPI = {
+  getUrl() {
+    return String(localStorage.getItem(STORE_KEYS.apiUrl) || '').trim();
+  },
+  setUrl(url) {
+    localStorage.setItem(STORE_KEYS.apiUrl, String(url || '').trim());
+  },
+  getToken() {
+    return String(localStorage.getItem(STORE_KEYS.token) || '').trim();
+  },
+  setToken(tok) {
+    if (tok) localStorage.setItem(STORE_KEYS.token, tok);
+    else localStorage.removeItem(STORE_KEYS.token);
+  },
+  async request(fn, args) {
+    const url = this.getUrl();
+    if (!url) {
+      throw new Error('NO_API_URL:: Paste your Apps Script Web App URL (/exec) in Server Connection below.');
+    }
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args: args || [] }),
+      redirect: 'follow'
+    });
+    if (!res.ok) throw new Error('Network error (HTTP ' + res.status + ')');
+    const json = await res.json();
+    if (!json || json.ok === false) {
+      throw new Error((json && json.error) || 'Server error.');
+    }
+    return json.data;
+  },
+  bootstrap() { return this.request('getBootstrap', []); },
+  login(identifier, credential) { return this.request('login', [identifier, credential]); },
+  call(action, args) { return this.request('deptCall', [this.getToken(), action, args || []]); }
+};
+
+/* ==================== UI HELPERS ==================== */
+function setLoading(flag) {
+  document.getElementById('loader-bar').classList.toggle('hidden', !flag);
+}
+function showToast(msg, type = 'info') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2900);
+}
+function escHtml(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function escAttr(v) { return escHtml(v); }
+function togglePwVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isPw = inp.type === 'password';
+  inp.type = isPw ? 'text' : 'password';
+  if (btn) btn.textContent = isPw ? 'Hide' : 'Show';
+}
+function openModal(title, htmlContent, dismissable = true) {
+  MODAL_DISMISSABLE = dismissable;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = htmlContent;
+  document.getElementById('modal-close-x').classList.toggle('hidden', !dismissable);
+  document.getElementById('app-modal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('app-modal').classList.add('hidden');
+}
+function copyTextValue(text, okMsg) {
+  const done = () => showToast(okMsg || 'Copied!', 'success');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { showToast('Copy failed — select manually', 'error'); }
+  ta.remove();
+}
+function formatDateDMY(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (iso || '');
+}
+function formatTimestampLocal(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('en-IN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function handleError(err, errElId) {
+  setLoading(false);
+  const msg = String((err && err.message) || err || 'Unexpected error.');
+  if (msg.includes('SESSION_EXPIRED::')) {
+    DeptAPI.setToken('');
+    CTX = null;
+    showLoginScreen(msg.split('SESSION_EXPIRED::')[1].trim() || 'Session expired. Please sign in again.');
+    return;
+  }
+  if (msg.includes('NO_API_URL::')) {
+    showApiDetails(true);
+  }
+  if (msg.includes('FORCE_PIN_CHANGE::')) {
+    openChangePinModal(true);
+    return;
+  }
+  const clean = msg.replace(/^[A-Z_]+::\s*/i, '');
+  if (errElId) {
+    const el = document.getElementById(errElId);
+    if (el) { el.textContent = clean; return; }
+  }
+  showToast(clean, 'error');
+}
+
+/* ==================== BOOTSTRAP & ONBOARDING (?api=...) ==================== */
+function showApiDetails(openIt) {
+  const det = document.getElementById('api-url-details');
+  if (!det) return;
+  det.classList.remove('hidden');
+  det.open = Boolean(openIt);
+}
+function hideApiDetailsIfSaved() {
+  const det = document.getElementById('api-url-details');
+  if (!det) return;
+  if (DeptAPI.getUrl()) { det.open = false; det.classList.add('hidden'); }
+  else { det.classList.remove('hidden'); det.open = true; }
+}
+function isValidGasUrl(u) {
+  return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/i.test(String(u || '').trim());
+}
+function saveApiUrlUI() {
+  const u = String(document.getElementById('inp-api-url').value || '').trim();
+  if (!isValidGasUrl(u)) {
+    document.getElementById('login-err').textContent = 'Paste a valid Apps Script Web App URL ending in /exec.';
+    return;
+  }
+  DeptAPI.setUrl(u);
+  document.getElementById('login-err').textContent = '';
+  hideApiDetailsIfSaved();
+  showToast('Server URL saved!', 'success');
+  runBootstrap();
+}
+function checkOnboardingQueryParam() {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const apiParam = qs.get('api');
+    if (apiParam && isValidGasUrl(apiParam)) {
+      DeptAPI.setUrl(apiParam);
+      history.replaceState(null, '', window.location.pathname);
+      showToast('Department server linked automatically!', 'success');
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  checkOnboardingQueryParam();
+  const urlInp = document.getElementById('inp-api-url');
+  if (urlInp) urlInp.value = DeptAPI.getUrl();
+  hideApiDetailsIfSaved();
+
+  document.getElementById('login-pin').addEventListener('keyup', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('login-id').addEventListener('keyup', e => { if (e.key === 'Enter') document.getElementById('login-pin').focus(); });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  if (DeptAPI.getUrl() && DeptAPI.getToken()) {
+    refreshContext(false);
+  } else if (DeptAPI.getUrl()) {
+    runBootstrap();
+  }
+});
+
+async function runBootstrap() {
+  try {
+    const b = await DeptAPI.bootstrap();
+    if (b.collegeName) document.getElementById('login-sub').textContent = `${b.collegeName} • ${b.deptName || 'ECE'}`;
+    if (b.creditLine) document.getElementById('login-credit').textContent = b.creditLine;
+    document.getElementById('login-clone-banner').classList.toggle('hidden', !b.isBackupClone);
+    if (!b.initialized) {
+      document.getElementById('login-err').textContent = 'Run setupMasterWorkbook() in Apps Script editor first.';
+    }
+  } catch (err) {
+    document.getElementById('login-err').textContent = String((err && err.message) || 'Cannot reach server.').replace(/^[A-Z_]+::\s*/, '');
+  }
+}
+
+function showLoginScreen(errMsg) {
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('bottom-nav').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+  document.getElementById('login-pin').value = '';
+  document.getElementById('login-err').textContent = errMsg || '';
+  hideApiDetailsIfSaved();
+}
+
+async function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  const btn = document.getElementById('btn-login');
+  document.getElementById('login-err').textContent = '';
+  if (!id || !pin) { document.getElementById('login-err').textContent = 'Enter Staff ID / Email and PIN.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const res = await DeptAPI.login(id, pin);
+    DeptAPI.setToken(res.token);
+    showToast('Welcome, ' + (res.user.name || res.user.userId) + '!', 'success');
+    await refreshContext(false);
+    if (res.forcePinChange) {
+      openChangePinModal(true);
+    }
+  } catch (err) {
+    handleError(err, 'login-err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+async function refreshContext(showToastMsg) {
+  setLoading(true);
+  try {
+    CTX = await DeptAPI.call('getSessionContext', []);
+    setLoading(false);
+    renderShell();
+    checkPhotoCacheVersion();
+    if (showToastMsg) showToast('Refreshed!', 'success');
+  } catch (err) {
+    handleError(err);
+  }
+}
+
+function checkPhotoCacheVersion() {
+  const serverVer = String((CTX && CTX.settings && CTX.settings.photoIndexVersion) || 1);
+  const localVer = localStorage.getItem(STORE_KEYS.photoVer);
+  if (localVer && localVer !== serverVer && window.indexedDB) {
+    try { indexedDB.deleteDatabase('vmtw_dept_photos_v1'); } catch (e) {}
+    showToast('Photo cache refreshed by Admin', 'info');
+  }
+  localStorage.setItem(STORE_KEYS.photoVer, serverVer);
+}
+
+function forceClientRefresh() {
+  if ('caches' in window) {
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('vmtw-dept-')).map(k => caches.delete(k)))).finally(() => location.reload());
+  } else {
+    location.reload();
+  }
+}
+
+function confirmLogout() {
+  openModal('Sign Out?', `
+    <p style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;">Sign out of <strong>${escHtml((CTX && CTX.user && CTX.user.userId) || '')}</strong> on this device?</p>
+    <div class="grid-2" style="margin:0;">
+      <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn btn-red" onclick="doLogout()">Sign Out</button>
+    </div>`);
+}
+function doLogout() {
+  closeModal();
+  DeptAPI.setToken('');
+  CTX = null;
+  showLoginScreen('');
+}
+
+/* ==================== SHELL & ROLE-BASED NAV ==================== */
+function getRoleBadgesHtml(u) {
+  const parts = [];
+  if (u.baseRole === 'ADMIN') parts.push('<span class="role-badge red">ADMIN</span>');
+  else if (u.baseRole === 'HOD') parts.push('<span class="role-badge amber">HOD</span>');
+  else parts.push('<span class="role-badge">FACULTY</span>');
+  if (u.isDeptAttCoord) parts.push('<span class="role-badge blue">DEPT COORD</span>');
+  if (u.coordSections && u.coordSections.length) parts.push(`<span class="role-badge green">COORD (${u.coordSections.length})</span>`);
+  return parts.join(' ');
+}
+
+function renderShell() {
+  const u = CTX.user;
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  document.getElementById('bottom-nav').classList.remove('hidden');
+
+  document.getElementById('hdr-user').textContent = u.name;
+  document.getElementById('hdr-roles').innerHTML = getRoleBadgesHtml(u);
+  document.getElementById('banner-clone').classList.toggle('hidden', !CTX.isBackupClone);
+
+  const updBanner = document.getElementById('banner-update');
+  const needsUpd = CTX.minClientVersion && CTX.minClientVersion !== CLIENT_VERSION;
+  updBanner.classList.toggle('hidden', !needsUpd);
+  if (needsUpd) document.getElementById('banner-update-txt').textContent = `Update required (${CTX.minClientVersion}). Tap Refresh.`;
+
+  const isAdmin = u.baseRole === 'ADMIN';
+  const canDash = isAdmin || u.baseRole === 'HOD' || u.isDeptAttCoord || (u.coordSections && u.coordSections.length > 0);
+  document.getElementById('nav-admin').classList.toggle('hidden', !isAdmin);
+  document.getElementById('nav-dashboard').classList.toggle('hidden', !canDash);
+
+  renderTakePreview();
+  renderDashboardPreview();
+  renderAccountView();
+
+  // Default landing tab: Admin on Phase 1 for ADMIN, Dashboard for HOD/Coord, Take for Faculty
+  if (isAdmin) {
+    switchTab('admin');
+  } else if (canDash) {
+    switchTab('dashboard');
+  } else {
+    switchTab('take');
+  }
+  if (u.forcePinChange) openChangePinModal(true);
+}
+
+function switchTab(tab) {
+  ['take', 'dashboard', 'admin', 'account'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'admin' && CTX && CTX.user.baseRole === 'ADMIN') {
+    switchAdminSub(CURRENT_ADMIN_SUB);
+  }
+}
+
+function renderTakePreview() {
+  const list = CTX.assignedSubjects || [];
+  const el = document.getElementById('take-subjects-list');
+  if (!list.length) {
+    el.innerHTML = '<div style="font-size:0.84rem; color:var(--muted);">No subjects assigned to your Staff ID yet. Ask Admin to map subjects in <strong>Admin → Subjects / CRT</strong>.</div>';
+    return;
+  }
+  el.innerHTML = list.map(s => `
+    <div class="item-card">
+      <div class="item-top">
+        <div class="item-title">${escHtml(s.label)}</div>
+        <span class="role-badge ${s.category === 'CRT' ? 'amber' : (s.category === 'Lab' ? 'blue' : '')}">${escHtml(s.category)}</span>
+      </div>
+      <div class="item-meta">Section: <strong>${escHtml(s.sectionId)}</strong> • Default: ${s.defaultHours}h${s.batches.length ? ' • Batches: ' + escHtml(s.batches.join(', ')) : ''} • ${s.includeInOverallPct ? 'Counts in %' : 'Excluded from %'}</div>
+    </div>`).join('');
+}
+
+function renderDashboardPreview() {
+  const u = CTX.user;
+  const scopeParts = [];
+  if (u.baseRole === 'ADMIN' || u.baseRole === 'HOD' || u.isDeptAttCoord) scopeParts.push('all active ECE sections');
+  else if (u.coordSections.length) scopeParts.push('coordinated section(s): ' + u.coordSections.join(', '));
+  document.getElementById('dash-scope-txt').textContent = scopeParts.join(' ') || 'assigned classes';
+
+  document.getElementById('btn-hod-audit').classList.toggle('hidden', !(u.baseRole === 'HOD' || u.baseRole === 'ADMIN'));
+  const secs = CTX.sections || [];
+  document.getElementById('dash-sections-grid').innerHTML = secs.length
+    ? secs.map(s => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${escHtml(s.label)}</div>
+          <span class="role-badge green">${escHtml(s.sectionId)}</span>
+        </div>
+        <div class="item-meta">Last Updated: ${escHtml(formatTimestampLocal(s.lastModified))}</div>
+      </div>`).join('')
+    : '<div style="font-size:0.84rem; color:var(--muted);">No sections visible to this account.</div>';
+}
+
+async function openAuditPreviewForHod() {
+  setLoading(true);
+  try {
+    const logs = await DeptAPI.call('getAuditLog', [50]);
+    document.getElementById('hod-audit-body').innerHTML = buildAuditTableHtml(logs);
+    document.getElementById('hod-audit-card').classList.remove('hidden');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderAccountView() {
+  const u = CTX.user;
+  document.getElementById('acct-summary').innerHTML = `
+    <div><strong>${escHtml(u.name)}</strong> (<span class="mono">${escHtml(u.userId)}</span>)</div>
+    <div>Email: ${escHtml(u.email || 'Not set')}</div>
+    <div style="margin-top:4px;">${getRoleBadgesHtml(u)}</div>
+    ${u.coordSections.length ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Coordinated Sections: <strong>${escHtml(u.coordSections.join(', '))}</strong></div>` : ''}`;
+  document.getElementById('acct-server-info').innerHTML = `
+    App Build: <strong>${escHtml(CLIENT_VERSION)}</strong> (Server: ${escHtml(CTX.appVersion)})<br>
+    Mode: <strong>${CTX.isBackupClone ? 'Warm-Standby Backup' : 'Primary College Server'}</strong><br>
+    Photo Cache Ver: <strong>v${escHtml(CTX.settings.photoIndexVersion)}</strong> • Grace Edit Window: <strong>${escHtml(CTX.settings.graceEditHours)}h</strong><br>
+    Freeze Lock: <strong>${CTX.settings.freezeBeforeDate ? escHtml(formatDateDMY(CTX.settings.freezeBeforeDate)) : 'Not set'}</strong>`;
+  document.getElementById('acct-credit').textContent = CTX.settings.creditLine || 'VMTW • ECE Dept Attendance (DEPT-v1.0.0)';
+}
+
+/* ==================== CHANGE OWN PIN MODAL ==================== */
+function openChangePinModal(forced) {
+  openModal(forced ? 'Set Your Personal PIN / Password' : 'Change PIN / Password', `
+    ${forced ? '<div class="note-box">Your account uses a temporary password. Choose a personal PIN or password (6+ characters) to continue.</div>' : ''}
+    <div style="margin-bottom:9px;">
+      <label>Current PIN / Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="cp-old" autocomplete="current-password">
+        <button type="button" class="pw-eye" onclick="togglePwVis('cp-old', this)">Show</button>
+      </div>
+    </div>
+    <div style="margin-bottom:9px;">
+      <label>New PIN / Password (min 6 chars)</label>
+      <div class="pw-wrap">
+        <input type="password" id="cp-new" autocomplete="new-password">
+        <button type="button" class="pw-eye" onclick="togglePwVis('cp-new', this)">Show</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Confirm New PIN / Password</label>
+      <input type="password" id="cp-confirm" autocomplete="new-password">
+    </div>
+    <div id="cp-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="submitChangePin()">Update PIN / Password</button>
+  `, !forced);
+}
+
+async function submitChangePin() {
+  const oldP = document.getElementById('cp-old').value.trim();
+  const newP = document.getElementById('cp-new').value.trim();
+  const cfm = document.getElementById('cp-confirm').value.trim();
+  const errEl = document.getElementById('cp-err');
+  errEl.textContent = '';
+  if (newP.length < 6) { errEl.textContent = 'Minimum 6 characters required.'; return; }
+  if (newP !== cfm) { errEl.textContent = 'New PIN entries do not match.'; return; }
+
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('changeOwnPin', [oldP, newP]);
+    DeptAPI.setToken(res.token);
+    if (CTX) CTX.user = res.user;
+    closeModal();
+    showToast('PIN / Password updated!', 'success');
+    await refreshContext(false);
+  } catch (err) {
+    handleError(err, 'cp-err');
+  } finally { setLoading(false); }
+}
+
+/* ==================== ADMIN SUB-NAV ==================== */
+function switchAdminSub(sub) {
+  CURRENT_ADMIN_SUB = sub;
+  ['users', 'sections', 'subjects', 'students', 'settings', 'logs'].forEach(s => {
+    document.getElementById('atab-' + s).classList.toggle('active', s === sub);
+    document.getElementById('apane-' + s).classList.toggle('hidden', s !== sub);
+  });
+  if (sub === 'users') loadAdminUsers();
+  else if (sub === 'sections') loadAdminSections();
+  else if (sub === 'subjects') loadAdminSubjects();
+  else if (sub === 'students') initStudentsPane();
+  else if (sub === 'settings') loadAdminSettingsPane();
+  else if (sub === 'logs') loadAdminAuditLog();
+}
+
+/* ==================== ADMIN: USERS ==================== */
+async function loadAdminUsers() {
+  setLoading(true);
+  try {
+    const [users, secs] = await Promise.all([
+      DeptAPI.call('listUsers', []),
+      ADMIN_SECTIONS.length ? Promise.resolve(ADMIN_SECTIONS) : DeptAPI.call('listSections', [])
+    ]);
+    ADMIN_USERS = users || [];
+    ADMIN_SECTIONS = secs || [];
+    renderUsersList();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderUsersList() {
+  const q = String((document.getElementById('usr-search') && document.getElementById('usr-search').value) || '').trim().toLowerCase();
+  const list = ADMIN_USERS.filter(u => !q || u.userId.toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
+  document.getElementById('usr-list').innerHTML = list.map(u => `
+    <div class="item-card ${u.active ? '' : 'muted'}">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escHtml(u.name)} <span class="mono" style="font-size:0.78rem; color:var(--muted);">(${escHtml(u.userId)})</span></div>
+          <div class="item-meta">${escHtml(u.email || 'No email')}${u.coordSections.length ? ' • Coord: <strong>' + escHtml(u.coordSections.join(', ')) + '</strong>' : ''}${u.canManageDeptExceptions ? ' • Dept Exceptions ON' : ''}${u.forcePinChange ? ' • <strong style="color:var(--amber);">Temp PIN</strong>' : ''}</div>
+        </div>
+        <div>${getRoleBadgesHtml(u)} ${u.active ? '' : '<span class="role-badge red">INACTIVE</span>'}</div>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-uid="${escAttr(u.userId)}" onclick="openUserModal(this.dataset.uid)">Edit Roles</button>
+        <button type="button" class="btn btn-outline btn-sm" data-uid="${escAttr(u.userId)}" onclick="resetUserPinUI(this.dataset.uid)">Reset PIN</button>
+        ${u.userId !== CTX.user.userId ? `<button type="button" class="btn ${u.active ? 'btn-red' : 'btn-green'} btn-sm" data-uid="${escAttr(u.userId)}" data-next="${!u.active}" onclick="toggleUserActiveUI(this.dataset.uid, this.dataset.next==='true')">${u.active ? 'Deactivate' : 'Activate'}</button>` : ''}
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted); font-size:0.84rem;">No staff found.</div>';
+}
+
+function openUserModal(uid) {
+  const existing = uid ? ADMIN_USERS.find(u => u.userId === uid) : null;
+  const selSecs = new Set((existing && existing.coordSections) || []);
+  const secChips = ADMIN_SECTIONS.filter(s => s.active).map(s =>
+    `<button type="button" class="chip ${selSecs.has(s.sectionId) ? 'selected' : ''}" data-val="${escAttr(s.sectionId)}" onclick="this.classList.toggle('selected')">${escHtml(s.sectionId)}</button>`
+  ).join('') || '<span style="font-size:0.74rem; color:var(--muted);">No sections</span>';
+
+  openModal(existing ? `Edit Staff: ${existing.userId}` : 'Add Staff Account', `
+    <div class="grid-2 stack-sm">
+      <div><label>Staff ID (Login)</label><input type="text" id="um-id" value="${escAttr(existing ? existing.userId : '')}" ${existing ? 'readonly' : ''} placeholder="e.g., ECE02"></div>
+      <div><label>Base Role</label>
+        <select id="um-role">
+          <option value="FACULTY" ${(!existing || existing.baseRole === 'FACULTY') ? 'selected' : ''}>Faculty</option>
+          <option value="HOD" ${(existing && existing.baseRole === 'HOD') ? 'selected' : ''}>HOD</option>
+          <option value="ADMIN" ${(existing && existing.baseRole === 'ADMIN') ? 'selected' : ''}>Admin</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:9px;"><label>Full Name</label><input type="text" id="um-name" value="${escAttr(existing ? existing.name : '')}" placeholder="e.g., Ms. Susmitha G"></div>
+    <div style="margin-bottom:9px;"><label>Email (Optional Login Alias)</label><input type="email" id="um-email" value="${escAttr(existing ? existing.email : '')}" placeholder="faculty@vmtw.in"></div>
+    <label class="chk-row"><input type="checkbox" id="um-dept-coord" ${(existing && existing.isDeptAttCoord) ? 'checked' : ''}> Dept. Attendance Coordinator (Read-All)</label>
+    <label class="chk-row"><input type="checkbox" id="um-dept-ex" ${(existing && existing.canManageDeptExceptions) ? 'checked' : ''}> Allow Cross-Section OD &amp; Holidays (Dept Coord toggle)</label>
+    <div style="margin:9px 0;">
+      <label>Class Coordinator Section(s) — Read Class + Grant OD</label>
+      <div class="chip-group" id="um-coord-chips">${secChips}</div>
+    </div>
+    <div id="um-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="saveUserUI()">${existing ? 'Save Changes' : 'Create Account & Generate Temp PIN'}</button>
+  `);
+}
+
+async function saveUserUI() {
+  const coordSections = Array.from(document.querySelectorAll('#um-coord-chips .chip.selected')).map(c => c.dataset.val);
+  const payload = {
+    userId: document.getElementById('um-id').value.trim(),
+    name: document.getElementById('um-name').value.trim(),
+    email: document.getElementById('um-email').value.trim(),
+    baseRole: document.getElementById('um-role').value,
+    isDeptAttCoord: document.getElementById('um-dept-coord').checked,
+    canManageDeptExceptions: document.getElementById('um-dept-ex').checked,
+    coordSections
+  };
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('saveUser', [payload]);
+    ADMIN_USERS = res.users || [];
+    renderUsersList();
+    if (res.tempPin) {
+      openModal('Staff Account Created', `
+        <p style="font-size:0.84rem; margin:0 0 8px;">Share this one-time temporary login with <strong>${escHtml(payload.name)}</strong>. They will be prompted to change it on first login.</p>
+        <div class="item-card mono" style="text-align:center; font-size:0.96rem;">
+          Staff ID: ${escHtml(res.userId)}<br>
+          Temp PIN: <span style="color:var(--accent-text);">${escHtml(res.tempPin)}</span>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="copyTextValue('VMTW ECE Attendance Login\\nStaff ID: ${escAttr(res.userId)}\\nTemp PIN: ${escAttr(res.tempPin)}', 'Credentials copied!'); closeModal();">Copy Credentials &amp; Close</button>
+      `);
+    } else {
+      closeModal();
+      showToast('User updated!', 'success');
+    }
+  } catch (err) { handleError(err, 'um-err'); }
+  finally { setLoading(false); }
+}
+
+async function resetUserPinUI(uid) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('resetUserPin', [uid]);
+    openModal('PIN Reset Complete', `
+      <p style="font-size:0.84rem; margin:0 0 8px;">All previous sessions for <strong>${escHtml(res.userId)}</strong> have been revoked. New temporary password:</p>
+      <div class="item-card mono" style="text-align:center; font-size:1.1rem; color:var(--accent-text);">${escHtml(res.tempPin)}</div>
+      <button type="button" class="btn btn-primary" onclick="copyTextValue('Staff ID: ${escAttr(res.userId)}\\nNew Temp PIN: ${escAttr(res.tempPin)}', 'Temp PIN copied!'); closeModal();">Copy Temp PIN &amp; Close</button>
+    `);
+    loadAdminUsers();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function toggleUserActiveUI(uid, nextActive) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('toggleUserActive', [uid, nextActive]);
+    ADMIN_USERS = res.users || [];
+    renderUsersList();
+    showToast(nextActive ? 'Account activated' : 'Account deactivated & revoked', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: SECTIONS ==================== */
+async function loadAdminSections() {
+  setLoading(true);
+  try {
+    ADMIN_SECTIONS = await DeptAPI.call('listSections', []) || [];
+    renderSectionsList();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderSectionsList() {
+  document.getElementById('sec-list').innerHTML = ADMIN_SECTIONS.map(s => `
+    <div class="item-card ${s.active ? '' : 'muted'}">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escHtml(s.label)} <span class="mono" style="font-size:0.74rem; color:var(--muted);">(${escHtml(s.sectionId)})</span></div>
+          <div class="item-meta">
+            Portal Passcode: <span class="mono" style="color:var(--accent-text);">${escHtml(s.passcode || '')}</span>
+            • Updated: ${escHtml(formatTimestampLocal(s.lastModified))}
+          </div>
+          <div class="item-meta">GitHub Slug: <span class="mono">${escHtml(s.githubSlug)}</span></div>
+        </div>
+        <span class="role-badge ${s.active ? 'green' : 'red'}">${s.active ? 'ACTIVE' : 'ARCHIVED'}</span>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-code="${escAttr(s.passcode || '')}" onclick="copyTextValue(this.dataset.code, 'Section passcode copied!')">Copy Passcode</button>
+        <button type="button" class="btn btn-outline btn-sm" data-sid="${escAttr(s.sectionId)}" onclick="rotatePasscodeUI(this.dataset.sid)">Rotate Passcode</button>
+        ${s.sheetId ? `<a class="btn btn-outline btn-sm" href="https://docs.google.com/spreadsheets/d/${escAttr(s.sheetId)}/edit" target="_blank" rel="noopener">Open Sheet</a>` : ''}
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted); font-size:0.84rem;">No sections found.</div>';
+}
+
+function openCreateSectionModal() {
+  openModal('Add New Section (Creates Sharded Sheet)', `
+    <div class="grid-3">
+      <div><label>Branch</label><input type="text" id="sm-br" value="ECE"></div>
+      <div><label>Year-Sem</label><input type="text" id="sm-ys" placeholder="e.g., III-II"></div>
+      <div><label>Section</label><input type="text" id="sm-sec" placeholder="e.g., B"></div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Display Label (Optional)</label><input type="text" id="sm-lbl" placeholder="Auto: III-II ECE Sec B"></div>
+    <div id="sm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="createSectionUI()">Create Section &amp; Sheet</button>
+  `);
+}
+
+async function createSectionUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('createSection', [{
+      branch: document.getElementById('sm-br').value.trim(),
+      yearSem: document.getElementById('sm-ys').value.trim(),
+      section: document.getElementById('sm-sec').value.trim(),
+      label: document.getElementById('sm-lbl').value.trim()
+    }]);
+    ADMIN_SECTIONS = res.sections || [];
+    renderSectionsList();
+    closeModal();
+    showToast(`Created ${res.sectionId} with sharded Sheet!`, 'success');
+  } catch (err) { handleError(err, 'sm-err'); }
+  finally { setLoading(false); }
+}
+
+async function rotatePasscodeUI(sid) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('rotateSectionPasscode', [sid]);
+    ADMIN_SECTIONS = res.sections || [];
+    renderSectionsList();
+    showToast(`New passcode generated for ${sid}`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: SUBJECTS / CRT ==================== */
+async function loadAdminSubjects() {
+  setLoading(true);
+  try {
+    const [subs, secs, users] = await Promise.all([
+      DeptAPI.call('listSubjects', []),
+      DeptAPI.call('listSections', []),
+      ADMIN_USERS.length ? Promise.resolve(ADMIN_USERS) : DeptAPI.call('listUsers', [])
+    ]);
+    ADMIN_SUBJECTS = subs || [];
+    ADMIN_SECTIONS = secs || [];
+    ADMIN_USERS = users || [];
+    const sel = document.getElementById('sub-filter-sec');
+    const prev = sel.value || 'ALL';
+    sel.innerHTML = '<option value="ALL">All Sections</option>' + ADMIN_SECTIONS.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+    sel.value = prev;
+    renderSubjectsList();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderSubjectsList() {
+  const secF = document.getElementById('sub-filter-sec').value || 'ALL';
+  const showArch = document.getElementById('sub-filter-arch').value === 'all';
+  const list = ADMIN_SUBJECTS.filter(s => (secF === 'ALL' || s.sectionId === secF) && (showArch || !s.archived));
+  document.getElementById('sub-list').innerHTML = list.map(s => `
+    <div class="item-card ${s.archived ? 'muted' : ''}">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escHtml(s.label)}</div>
+          <div class="item-meta">
+            <strong>${escHtml(s.sectionId)}</strong> • ${s.defaultHours}h • Faculty: <strong>${escHtml(s.facultyIds.join(', ') || 'Unassigned')}</strong>
+            ${s.batches.length ? ' • Batches: ' + escHtml(s.batches.join(', ')) : ''}
+          </div>
+          <div class="item-meta">${s.includeInOverallPct ? 'Included in Overall %' : 'Excluded from Overall % (tracking only)'}</div>
+        </div>
+        <div>
+          <span class="role-badge ${s.category === 'CRT' ? 'amber' : (s.category === 'Lab' ? 'blue' : (s.category === 'Non-Core' ? 'green' : ''))}">${escHtml(s.category)}</span>
+          ${s.archived ? '<span class="role-badge red">ARCHIVED</span>' : ''}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-sid="${escAttr(s.subjectId)}" onclick="openSubjectModal(this.dataset.sid)">Edit</button>
+        <button type="button" class="btn ${s.archived ? 'btn-green' : 'btn-red'} btn-sm" data-sid="${escAttr(s.subjectId)}" data-arch="${!s.archived}" onclick="toggleSubjectArchUI(this.dataset.sid, this.dataset.arch==='true')">${s.archived ? 'Restore' : 'Archive'}</button>
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted); font-size:0.84rem;">No subjects added yet.</div>';
+}
+
+function openSubjectModal(subjectId) {
+  const existing = subjectId ? ADMIN_SUBJECTS.find(s => s.subjectId === subjectId) : null;
+  const secOpts = ADMIN_SECTIONS.filter(s => s.active).map(s => `<option value="${escAttr(s.sectionId)}" ${(existing && existing.sectionId === s.sectionId) ? 'selected' : ''}>${escHtml(s.label)}</option>`).join('');
+  const selFac = new Set((existing && existing.facultyIds) || []);
+  const facChips = ADMIN_USERS.filter(u => u.active).map(u =>
+    `<button type="button" class="chip ${selFac.has(u.userId) ? 'selected' : ''}" data-val="${escAttr(u.userId)}" onclick="this.classList.toggle('selected')">${escHtml(u.name)} (${escHtml(u.userId)})</button>`
+  ).join('') || '<span style="font-size:0.74rem; color:var(--muted);">Add staff in Users first</span>';
+
+  const cat = existing ? existing.category : 'Core';
+  openModal(existing ? `Edit Subject: ${existing.label}` : 'Add Subject / Lab / CRT', `
+    <input type="hidden" id="subm-id" value="${escAttr(existing ? existing.subjectId : '')}">
+    <div style="margin-bottom:9px;"><label>Subject Name</label><input type="text" id="subm-label" value="${escAttr(existing ? existing.label : '')}" placeholder="e.g., ADC Lab, CRT Training, Counselling"></div>
+    <div class="grid-2 stack-sm">
+      <div><label>Section</label><select id="subm-sec">${secOpts}</select></div>
+      <div><label>Category</label>
+        <select id="subm-cat" onchange="const c=this.value; document.getElementById('subm-inc').checked=(c==='Core'||c==='Lab'); if(c==='Lab') document.getElementById('subm-hrs').value='2';">
+          <option value="Core" ${cat === 'Core' ? 'selected' : ''}>Core Theory</option>
+          <option value="Lab" ${cat === 'Lab' ? 'selected' : ''}>Lab</option>
+          <option value="CRT" ${cat === 'CRT' ? 'selected' : ''}>CRT / Placement</option>
+          <option value="Non-Core" ${cat === 'Non-Core' ? 'selected' : ''}>Non-Core (Counselling / Library / Sports)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2 stack-sm">
+      <div><label>Default Hours</label>
+        <select id="subm-hrs">
+          ${[1, 2, 3, 4].map(h => `<option value="${h}" ${(existing ? existing.defaultHours : 1) === h ? 'selected' : ''}>${h} hr${h > 1 ? 's' : ''}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>Lab Batches (Optional)</label><input type="text" id="subm-batches" value="${escAttr(existing ? existing.batches.join(', ') : '')}" placeholder="e.g., A1, A2"></div>
+    </div>
+    <label class="chk-row"><input type="checkbox" id="subm-inc" ${(existing ? existing.includeInOverallPct : true) ? 'checked' : ''}> Include in Overall Attendance %</label>
+    <div style="margin:9px 0;">
+      <label>Assigned Faculty (Tap multiple for Co-Faculty Labs)</label>
+      <div class="chip-group" id="subm-fac-chips">${facChips}</div>
+    </div>
+    <div id="subm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="saveSubjectUI()">${existing ? 'Update Subject' : 'Save Subject'}</button>
+  `);
+}
+
+async function saveSubjectUI() {
+  const facultyIds = Array.from(document.querySelectorAll('#subm-fac-chips .chip.selected')).map(c => c.dataset.val);
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('saveSubject', [{
+      subjectId: document.getElementById('subm-id').value.trim(),
+      sectionId: document.getElementById('subm-sec').value,
+      label: document.getElementById('subm-label').value.trim(),
+      category: document.getElementById('subm-cat').value,
+      defaultHours: Number(document.getElementById('subm-hrs').value),
+      batches: document.getElementById('subm-batches').value.trim(),
+      includeInOverallPct: document.getElementById('subm-inc').checked,
+      facultyIds
+    }]);
+    ADMIN_SUBJECTS = res.subjects || [];
+    renderSubjectsList();
+    closeModal();
+    showToast('Subject saved!', 'success');
+  } catch (err) { handleError(err, 'subm-err'); }
+  finally { setLoading(false); }
+}
+
+async function toggleSubjectArchUI(sid, arch) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('toggleSubjectArchive', [sid, arch]);
+    ADMIN_SUBJECTS = res.subjects || [];
+    renderSubjectsList();
+    showToast(arch ? 'Subject archived' : 'Subject restored', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: STUDENTS MASTER ==================== */
+async function initStudentsPane() {
+  if (!ADMIN_SECTIONS.length) {
+    try { ADMIN_SECTIONS = await DeptAPI.call('listSections', []) || []; } catch (e) {}
+  }
+  const sel = document.getElementById('stu-filter-sec');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">All Sections</option>' + ADMIN_SECTIONS.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+  if (prev) sel.value = prev;
+  loadAdminStudents();
+}
+
+async function loadAdminStudents() {
+  setLoading(true);
+  try {
+    ADMIN_STUDENTS = await DeptAPI.call('listStudents', [{
+      sectionId: document.getElementById('stu-filter-sec').value,
+      status: document.getElementById('stu-filter-status').value,
+      search: ''
+    }]) || [];
+    renderStudentsList();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderStudentsList() {
+  const q = String((document.getElementById('stu-search') && document.getElementById('stu-search').value) || '').trim().toLowerCase();
+  const list = ADMIN_STUDENTS.filter(s => !q || s.rollNo.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  document.getElementById('stu-count').textContent = `Showing ${list.length} of ${ADMIN_STUDENTS.length} student(s)`;
+  document.getElementById('stu-list').innerHTML = list.slice(0, 150).map(s => `
+    <div class="item-card ${s.status !== 'Active' ? 'muted' : ''}">
+      <div class="item-top">
+        <div>
+          <div class="item-title"><span class="mono">${escHtml(s.rollNo)}</span> • ${escHtml(s.name)}</div>
+          <div class="item-meta">
+            <strong>${escHtml(s.sectionId)}</strong>${s.batch ? ' • Batch ' + escHtml(s.batch) : ''}
+            ${s.parentMobile ? ' • Parent: ' + escHtml(s.parentMobile) : ''}
+            ${s.effectiveFrom ? ' • From: ' + escHtml(formatDateDMY(s.effectiveFrom)) : ''}
+          </div>
+        </div>
+        <span class="role-badge ${s.status === 'Active' ? 'green' : 'red'}">${escHtml(s.status)}</span>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-roll="${escAttr(s.rollNo)}" onclick="openStudentModal(this.dataset.roll)">Edit / Transfer</button>
+      </div>
+    </div>`).join('') + (list.length > 150 ? '<div style="text-align:center; font-size:0.78rem; color:var(--muted);">Refine search to see remaining students…</div>' : '') || '<div style="color:var(--muted); font-size:0.84rem;">No students found.</div>';
+}
+
+function openStudentModal(rollNo) {
+  const existing = rollNo ? ADMIN_STUDENTS.find(s => s.rollNo === rollNo) : null;
+  const secOpts = ADMIN_SECTIONS.map(s => `<option value="${escAttr(s.sectionId)}" ${(existing && existing.sectionId === s.sectionId) ? 'selected' : ''}>${escHtml(s.label)}</option>`).join('');
+  openModal(existing ? `Edit / Transfer: ${existing.rollNo}` : 'Add Student', `
+    <div class="grid-2 stack-sm">
+      <div><label>Roll No</label><input type="text" id="stm-roll" value="${escAttr(existing ? existing.rollNo : '')}" ${existing ? 'readonly' : ''} placeholder="25UP1A0401"></div>
+      <div><label>Status</label>
+        <select id="stm-status">
+          <option value="Active" ${(!existing || existing.status === 'Active') ? 'selected' : ''}>Active</option>
+          <option value="Inactive" ${(existing && existing.status === 'Inactive') ? 'selected' : ''}>Inactive</option>
+          <option value="Transferred" ${(existing && existing.status === 'Transferred') ? 'selected' : ''}>Transferred</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:9px;"><label>Full Name</label><input type="text" id="stm-name" value="${escAttr(existing ? existing.name : '')}"></div>
+    <div class="grid-2 stack-sm">
+      <div><label>Section (change to transfer)</label><select id="stm-sec">${secOpts}</select></div>
+      <div><label>Lab Batch</label><input type="text" id="stm-batch" value="${escAttr(existing ? existing.batch : '')}" placeholder="e.g., A1"></div>
+    </div>
+    <div class="grid-2 stack-sm">
+      <div><label>Student Mobile</label><input type="text" id="stm-smob" value="${escAttr(existing ? existing.studentMobile : '')}" placeholder="10-digit"></div>
+      <div><label>Parent Mobile</label><input type="text" id="stm-pmob" value="${escAttr(existing ? existing.parentMobile : '')}" placeholder="10-digit"></div>
+    </div>
+    <div class="grid-2 stack-sm">
+      <div><label>Effective From (LE / Transfer)</label><input type="date" id="stm-from" value="${escAttr(existing ? existing.effectiveFrom : '')}"></div>
+      <div><label>Effective To</label><input type="date" id="stm-to" value="${escAttr(existing ? existing.effectiveTo : '')}"></div>
+    </div>
+    <div style="margin-bottom:9px;"><label>Reason / Note (logged to Audit)</label><input type="text" id="stm-reason" placeholder="e.g., Lateral Entry / Section transfer"></div>
+    <div id="stm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="saveStudentUI()">${existing ? 'Save Changes' : 'Add Student'}</button>
+  `);
+}
+
+async function saveStudentUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('saveStudent', [{
+      rollNo: document.getElementById('stm-roll').value.trim(),
+      name: document.getElementById('stm-name').value.trim(),
+      sectionId: document.getElementById('stm-sec').value,
+      batch: document.getElementById('stm-batch').value.trim(),
+      studentMobile: document.getElementById('stm-smob').value.trim(),
+      parentMobile: document.getElementById('stm-pmob').value.trim(),
+      effectiveFrom: document.getElementById('stm-from').value,
+      effectiveTo: document.getElementById('stm-to').value,
+      status: document.getElementById('stm-status').value,
+      reason: document.getElementById('stm-reason').value.trim() || 'Admin edit'
+    }]);
+    closeModal();
+    showToast(`Student ${res.rollNo} ${res.status}!`, 'success');
+    loadAdminStudents();
+  } catch (err) { handleError(err, 'stm-err'); }
+  finally { setLoading(false); }
+}
+
+function openImportCsvModal() {
+  const secOpts = ADMIN_SECTIONS.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+  openModal('Import Students CSV (SF-v13 Compatible)', `
+    <div class="note-box">
+      Works directly with your exported <strong>SF-v13</strong> <code>Students_Data.csv</code> or any sheet with <code>Roll_No</code>, <code>Name</code>, optional <code>Section_ID</code> (or <code>Year_Sem</code> + <code>Section</code>), <code>Batch</code>, <code>Student_Mobile</code>, <code>Parent_Mobile</code>, and <code>Joined_Date</code> / <code>Effective_From</code>.
+    </div>
+    <div style="margin-bottom:9px;"><label>Default Section (when CSV has no section column)</label><select id="csvm-sec">${secOpts}</select></div>
+    <div style="margin-bottom:10px;"><label>Choose .csv File</label><input type="file" id="csvm-file" accept=".csv"></div>
+    <div id="csvm-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="runCsvImportUI()">Import CSV</button>
+  `);
+}
+
+function runCsvImportUI() {
+  const fileEl = document.getElementById('csvm-file');
+  if (!fileEl.files || !fileEl.files.length) {
+    document.getElementById('csvm-err').textContent = 'Select a .csv file first.';
+    return;
+  }
+  const defSec = document.getElementById('csvm-sec').value;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    setLoading(true);
+    try {
+      const res = await DeptAPI.call('importStudentsCsv', [reader.result, defSec]);
+      const rejHtml = res.rejected && res.rejected.length
+        ? `<div style="margin-top:8px; max-height:160px; overflow:auto; font-size:0.74rem; color:var(--red); white-space:pre-line;">${escHtml(res.rejected.join('\n'))}</div>`
+        : '';
+      openModal('CSV Import Complete', `
+        <div class="item-card">Added: <strong>${res.added}</strong> • Updated: <strong>${res.updated}</strong> • Skipped: <strong>${res.skipped}</strong></div>
+        ${rejHtml}
+        <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="closeModal(); loadAdminStudents();">Done</button>
+      `);
+    } catch (err) { handleError(err, 'csvm-err'); }
+    finally { setLoading(false); }
+  };
+  reader.readAsText(fileEl.files[0]);
+}
+
+async function exportStudentsCsvUI() {
+  setLoading(true);
+  try {
+    const sec = document.getElementById('stu-filter-sec').value || 'ALL';
+    const res = await DeptAPI.call('exportStudentsCsv', [sec]);
+    const blob = new Blob(['\uFEFF' + res.csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = res.fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Exported ${res.count} student(s)!`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: SETTINGS & SYSTEM ==================== */
+async function loadAdminSettingsPane() {
+  const s = CTX.settings;
+  document.getElementById('cfg-college').value = s.collegeName || '';
+  document.getElementById('cfg-dept').value = s.deptName || '';
+  document.getElementById('cfg-ay').value = s.academicYear || '';
+  document.getElementById('cfg-det').value = s.detentionLimit || 65;
+  document.getElementById('cfg-cond').value = s.condonationLimit || 75;
+  document.getElementById('cfg-grace').value = s.graceEditHours || 48;
+  document.getElementById('cfg-freeze').value = s.freezeBeforeDate || '';
+  document.getElementById('cfg-batches').value = s.masterBatches || '';
+  document.getElementById('cfg-min-ver').value = s.minClientVersion || CLIENT_VERSION;
+  document.getElementById('cfg-credit').value = s.creditLine || '';
+  document.getElementById('cfg-photo-folder').value = s.photoFolderId || '';
+  document.getElementById('cfg-photo-ver-txt').textContent = `Current Photo Cache Version: v${s.photoIndexVersion || 1}`;
+  document.getElementById('cfg-backup-email').value = s.backupEmail || '';
+  document.getElementById('cfg-backup-freq').value = s.backupEmailFreq || 'daily';
+  document.getElementById('cfg-gh-owner').value = s.githubOwner || '';
+  document.getElementById('cfg-gh-repo').value = s.githubRepo || '';
+  document.getElementById('cfg-gh-branch').value = s.githubBranch || 'main';
+  document.getElementById('cfg-gh-token').value = '';
+  document.getElementById('cfg-gh-token').placeholder = s.hasGithubToken ? `Saved (${s.githubTokenMasked})` : 'github_pat_...';
+
+  const base = window.location.origin + window.location.pathname;
+  const onboardUrl = `${base}?api=${encodeURIComponent(DeptAPI.getUrl())}`;
+  document.getElementById('onboard-url-box').value = onboardUrl;
+  const waMsg = `VMTW ECE Attendance App (DEPT-v1.0.0)\nTap once to link your phone:\n${onboardUrl}`;
+  document.getElementById('onboard-wa-link').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+  setLoading(true);
+  try {
+    const st = await DeptAPI.call('getSystemStatus', []);
+    document.getElementById('sys-status-grid').innerHTML = `
+      <div class="stat-tile"><div class="num">${st.usersActive}</div><div class="lbl">Active Staff</div></div>
+      <div class="stat-tile"><div class="num">${st.sectionsActive}</div><div class="lbl">Sections</div></div>
+      <div class="stat-tile"><div class="num">${st.studentsActive}</div><div class="lbl">Students</div></div>
+      <div class="stat-tile"><div class="num">${st.subjectsActive}</div><div class="lbl">Subjects</div></div>
+      <div class="stat-tile"><div class="num">${st.remainingEmailQuota >= 0 ? st.remainingEmailQuota : '?'}</div><div class="lbl">Email Quota</div></div>
+      <div class="stat-tile"><div class="num">${st.isBackupClone ? 'CLONE' : 'MAIN'}</div><div class="lbl">Mode</div></div>`;
+    document.getElementById('sys-links').innerHTML = `
+      <a href="${escAttr(st.masterConfigUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open 00_Master_Config Sheet</a>
+      ${st.rootFolderUrl ? ` • <a href="${escAttr(st.rootFolderUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">Open Drive Folder</a>` : ''}`;
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function saveSettingsUI() {
+  setLoading(true);
+  try {
+    const payload = {
+      collegeName: document.getElementById('cfg-college').value.trim(),
+      deptName: document.getElementById('cfg-dept').value.trim(),
+      academicYear: document.getElementById('cfg-ay').value.trim(),
+      detentionLimit: document.getElementById('cfg-det').value,
+      condonationLimit: document.getElementById('cfg-cond').value,
+      graceEditHours: document.getElementById('cfg-grace').value,
+      freezeBeforeDate: document.getElementById('cfg-freeze').value,
+      masterBatches: document.getElementById('cfg-batches').value.trim(),
+      minClientVersion: document.getElementById('cfg-min-ver').value.trim(),
+      creditLine: document.getElementById('cfg-credit').value.trim(),
+      photoFolderId: document.getElementById('cfg-photo-folder').value.trim(),
+      backupEmail: document.getElementById('cfg-backup-email').value.trim(),
+      backupEmailFreq: document.getElementById('cfg-backup-freq').value,
+      githubOwner: document.getElementById('cfg-gh-owner').value.trim(),
+      githubRepo: document.getElementById('cfg-gh-repo').value.trim(),
+      githubBranch: document.getElementById('cfg-gh-branch').value.trim()
+    };
+    const tok = document.getElementById('cfg-gh-token').value.trim();
+    if (tok) payload.githubToken = tok;
+
+    CTX = await DeptAPI.call('saveSettings', [payload]);
+    renderAccountView();
+    await loadAdminSettingsPane();
+    showToast('Settings saved!', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function bumpPhotosUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('bumpPhotoIndexVersion', []);
+    CTX.settings.photoIndexVersion = res.photoIndexVersion;
+    document.getElementById('cfg-photo-ver-txt').textContent = `Current Photo Cache Version: v${res.photoIndexVersion}`;
+    showToast(`All phones will refresh photos (v${res.photoIndexVersion})!`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: AUDIT LOG ==================== */
+async function loadAdminAuditLog() {
+  setLoading(true);
+  try {
+    const logs = await DeptAPI.call('getAuditLog', [100]);
+    document.getElementById('admin-audit-body').innerHTML = buildAuditTableHtml(logs);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function buildAuditTableHtml(logs) {
+  if (!logs || !logs.length) return '<div style="font-size:0.82rem; color:var(--muted);">No audit events logged yet.</div>';
+  return `<table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Section / Target</th><th>Details</th></tr></thead><tbody>` +
+    logs.map(l => `<tr>
+      <td style="white-space:nowrap;">${escHtml(formatTimestampLocal(l.timestamp))}</td>
+      <td><strong>${escHtml(l.actorId)}</strong><br><span style="color:var(--muted);">${escHtml(l.role)}</span></td>
+      <td><span class="role-badge">${escHtml(l.action)}</span></td>
+      <td>${escHtml(l.sectionId)}<br><span class="mono">${escHtml(l.target)}</span></td>
+      <td>${l.oldValue ? `<div><small>${escHtml(l.oldValue)} →</small></div>` : ''}<div>${escHtml(l.newValue)}</div>${l.reason ? `<div style="color:var(--muted);"><em>${escHtml(l.reason)}</em></div>` : ''}</td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+</script>
+</body>
+</html>
