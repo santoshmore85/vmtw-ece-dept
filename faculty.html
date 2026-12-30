@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
-  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0 P2)</title>
+  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0 P3)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
@@ -325,6 +325,26 @@
     .counts { display: flex; gap: 10px; font-size: 0.86rem; font-weight: 800; }
     .c-p { color: var(--green); } .c-a { color: var(--red); } .c-od { color: var(--blue); }
 
+
+    /* Phase 3: Weekly Timetable, Dashboard, Profile Photo & Print */
+    .tt-today-row { background: var(--red-bg) !important; font-weight: 800; }
+    .tt-today-row td:first-child { border-left: 3.5px solid var(--red); color: var(--red); }
+    .today-pill {
+      display: inline-block; background: var(--red); color: #fff; font-size: 0.56rem;
+      font-weight: 800; padding: 1px 5px; border-radius: 999px; margin-left: 4px; vertical-align: middle;
+    }
+    .link-roll {
+      color: var(--accent-text); font-weight: 800; text-decoration: underline; cursor: pointer;
+      background: none; border: none; padding: 0; font-size: inherit; font-family: inherit;
+    }
+    .profile-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .profile-photo {
+      width: 68px; height: 68px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      border: 2px solid var(--primary); background: var(--input-bg);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem; color: var(--accent-text);
+    }
+    .per-row-edit { display: grid; grid-template-columns: 64px 1fr 1fr 56px 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
+
   </style>
 </head>
 <body>
@@ -373,7 +393,7 @@
           <div class="brand-sub">
             <span id="hdr-user">Staff</span>
             <span id="hdr-roles"></span>
-            <span style="opacity:0.85;">DEPT-v1.0.0 • P2</span>
+            <span style="opacity:0.85;">DEPT-v1.0.0 • P3</span>
           </div>
         </div>
       </div>
@@ -469,6 +489,23 @@
         <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
       </div>
 
+      <div class="glass-card" id="take-weekly-tt-card">
+        <details id="take-weekly-tt-det">
+          <summary style="font-size:0.86rem; color:var(--text);">📅 My Weekly Timetable (Mon–Sat) — Tap a slot to Auto-Fill</summary>
+          <div id="take-weekly-tt-body" class="table-wrap" style="margin-top:8px;"></div>
+        </details>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">My Subject Stats &amp; Topics Log</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMySubjectStatsUI()">View Stats / Export →</button>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted);">
+          Check class average, students below 75%, Topics Covered log, and download Excel / Print PDF registers for your assigned subjects.
+        </div>
+      </div>
+
       <div class="glass-card">
         <div class="card-hdr-row">
           <div class="section-head" style="margin:0;">My Recent Submissions</div>
@@ -538,7 +575,7 @@
           <input type="text" id="cf-reason-inp" placeholder="Enter short reason for Audit Log">
         </div>
         <label>WhatsApp Summary</label>
-        <textarea id="cf-wa-text" rows="5" style="margin-bottom:9px; font-family:inherit;" oninput="updateCfWaLink()"></textarea>
+        <textarea id="cf-wa-text" rows="6" style="margin-bottom:9px; font-family:inherit; overflow:hidden; resize:vertical;" oninput="autoResizeTa(this); updateCfWaLink()"></textarea>
         <div class="grid-2">
           <button type="button" class="btn btn-outline" onclick="copyTextValue(document.getElementById('cf-wa-text').value, 'Summary copied!')">Copy Summary</button>
           <a id="cf-wa-link" class="btn btn-green" href="#" target="_blank" rel="noopener">Share WhatsApp</a>
@@ -592,24 +629,116 @@
       </div>
     </div>
 
-    <!-- TAB 2: DASHBOARD (Coord / HOD / Admin — Phase 3 Preview + Audit Log for HOD) -->
+    <!-- TAB 2: DASHBOARD (Phase 3 Full — Overview, 5-State Pending, Parent Alerts, Directory, Exports) -->
     <div id="view-dashboard" class="hidden">
-      <div class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">Department Overview</div>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-hod-audit" onclick="openAuditPreviewForHod()">Audit Log</button>
-        </div>
-        <div class="note-box">
-          <strong>Scope:</strong> You can view <span id="dash-scope-txt"></span>. Pending-period alerts, Day-Order overrides, and consolidated shortage tables (with Classes Needed for 75%) arrive in <strong>Phase 3</strong>.
-        </div>
-        <div id="dash-sections-grid"></div>
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" id="dtab-overview" onclick="switchDashSub('overview')">Overview</button>
+        <button type="button" class="sub-tab" id="dtab-pending" onclick="switchDashSub('pending')">Pending &amp; Holidays</button>
+        <button type="button" class="sub-tab" id="dtab-alerts" onclick="switchDashSub('alerts')">Parent Alerts</button>
+        <button type="button" class="sub-tab" id="dtab-directory" onclick="switchDashSub('directory')">Directory</button>
+        <button type="button" class="sub-tab" id="dtab-exports" onclick="switchDashSub('exports')">Exports</button>
+        <button type="button" class="sub-tab hidden" id="dtab-audit" onclick="switchDashSub('audit')">Audit Log</button>
       </div>
-      <div id="hod-audit-card" class="glass-card hidden">
+
+      <!-- DASH: OVERVIEW & SHORTAGES -->
+      <div id="dpane-overview" class="glass-card">
         <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">Recent Audit Log (Read-Only)</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('hod-audit-card').classList.add('hidden')">Hide</button>
+          <div class="section-head" style="margin:0;">Attendance Overview &amp; 75% Predictor</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadDashOverview()">↻ Refresh</button>
         </div>
-        <div id="hod-audit-body" class="table-wrap"></div>
+        <div class="grid-3">
+          <div><label>Section</label><select id="dash-ov-sec" onchange="loadDashOverview()"></select></div>
+          <div><label>From (Optional)</label><input type="date" id="dash-ov-from" onchange="loadDashOverview()"></div>
+          <div><label>To (Optional)</label><input type="date" id="dash-ov-to" onchange="loadDashOverview()"></div>
+        </div>
+        <div id="dash-ov-tiles" class="grid-3" style="margin-bottom:9px;"></div>
+        <div class="rc-toolbar" id="dash-ov-chips">
+          <button type="button" class="chip-toggle on" data-f="ALL" onclick="setDashFilter('ALL')">All</button>
+          <button type="button" class="chip-toggle danger" data-f="DETENTION" onclick="setDashFilter('DETENTION')">Detention (&lt;65%)</button>
+          <button type="button" class="chip-toggle" data-f="CONDONATION" onclick="setDashFilter('CONDONATION')">Condonation (65–75%)</button>
+          <button type="button" class="chip-toggle" data-f="SAFE" onclick="setDashFilter('SAFE')">Safe (≥75%)</button>
+          <button type="button" class="chip-toggle" data-f="STREAK3" onclick="setDashFilter('STREAK3')">3+ Consec Absent</button>
+        </div>
+        <input type="text" id="dash-ov-search" placeholder="Filter by Roll No. or Name..." oninput="renderDashOverviewList()" style="margin-bottom:8px;">
+        <div id="dash-ov-list"></div>
+      </div>
+
+      <!-- DASH: 5-STATE PENDING PERIODS & DAY EXCEPTIONS -->
+      <div id="dpane-pending" class="hidden">
+        <div class="glass-card">
+          <div class="card-hdr-row">
+            <div class="section-head" style="margin:0;">5-State Pending Periods Alert</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyPendingWhatsAppUI()">Copy Pending (WA)</button>
+          </div>
+          <div class="grid-2 stack-sm">
+            <div><label>Date</label><input type="date" id="dash-pend-date" onchange="loadDashPending()"></div>
+            <div><label>Section</label><select id="dash-pend-sec" onchange="loadDashPending()"></select></div>
+          </div>
+          <div id="dash-pend-banner" class="banner blue hidden"></div>
+          <div id="dash-pend-counts" class="rc-toolbar"></div>
+          <div id="dash-pend-list"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-hdr-row">
+            <div class="section-head" style="margin:0;">Day Exceptions &amp; Day-Order Swaps</div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-day-ex" onclick="openDayExceptionModal()">+ Add Exception</button>
+          </div>
+          <div id="dash-ex-list"></div>
+        </div>
+      </div>
+
+      <!-- DASH: CONSOLIDATED DAILY PARENT ALERTS -->
+      <div id="dpane-alerts" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Consolidated Daily Parent Alerts</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyDailyAbsenteesUI()">Copy All</button>
+        </div>
+        <div class="grid-2 stack-sm">
+          <div><label>Date</label><input type="date" id="dash-al-date" onchange="loadDashParentAlerts()"></div>
+          <div><label>Section</label><select id="dash-al-sec" onchange="loadDashParentAlerts()"></select></div>
+        </div>
+        <div id="dash-al-list"></div>
+      </div>
+
+      <!-- DASH: QUICK STUDENT DIRECTORY -->
+      <div id="dpane-directory" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Student Directory</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadDashDirectory()">↻</button>
+        </div>
+        <div class="grid-2 stack-sm">
+          <div><label>Section</label><select id="dash-dir-sec" onchange="loadDashDirectory()"></select></div>
+          <div><label>Search</label><input type="text" id="dash-dir-q" placeholder="Roll No. or Name..." oninput="renderDashDirectory()"></div>
+        </div>
+        <div id="dash-dir-list"></div>
+      </div>
+
+      <!-- DASH: ON-DEMAND EXPORTS (EXCEL / PRINT PDF / TOPICS CSV) -->
+      <div id="dpane-exports" class="glass-card hidden">
+        <div class="section-head">On-Demand Register &amp; Course-File Exports</div>
+        <div style="margin-bottom:9px;">
+          <label>Select Subject</label>
+          <select id="exp-subject"></select>
+        </div>
+        <div class="grid-2 stack-sm">
+          <div><label>From Date (Optional)</label><input type="date" id="exp-from"></div>
+          <div><label>To Date (Optional)</label><input type="date" id="exp-to"></div>
+        </div>
+        <div class="grid-2 stack-sm" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-primary" onclick="exportRegisterExcelUI()">Download Excel Register</button>
+          <button type="button" class="btn btn-outline" onclick="printRegisterPdfUI()">Print / Save A4 PDF</button>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="exportTopicsCsvUI()">Export Topics Covered (CSV)</button>
+      </div>
+
+      <!-- DASH: HOD AUDIT LOG -->
+      <div id="dpane-audit" class="glass-card hidden">
+        <div class="card-hdr-row">
+          <div class="section-head" style="margin:0;">Department Audit Log</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadHodAuditTab()">↻ Refresh</button>
+        </div>
+        <div id="dash-audit-body" class="table-wrap"></div>
       </div>
     </div>
 
@@ -785,6 +914,18 @@
           </div>
           <button type="button" class="btn btn-primary" onclick="saveSettingsUI()">Save Settings</button>
         </div>
+
+        <div class="glass-card">
+          <div class="card-hdr-row">
+            <div class="section-head" style="margin:0;">Periods &amp; Timings Editor</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addPeriodRowUI()">+ Add Period</button>
+          </div>
+          <p style="font-size:0.75rem; color:var(--muted); margin:0 0 8px;">
+            Customize total periods (e.g., 6 periods P1–P6, or add P7 Extra) and start/end timings (24h HH:MM).
+          </p>
+          <div id="cfg-periods-list"></div>
+          <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="savePeriodsConfigUI()">Save Periods &amp; Timings</button>
+        </div>
       </div>
 
       <!-- ADMIN: MASTER TIMETABLE -->
@@ -856,7 +997,7 @@
 <script>
 /* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
 const CLIENT_VERSION = 'DEPT-v1.0.0';
-const CLIENT_BUILD = 'P2.0';
+const CLIENT_BUILD = 'P3.0';
 const STORE_KEYS = {
   apiUrl: 'vmtw_dept_api_url',
   token: 'vmtw_dept_token',
@@ -1210,6 +1351,8 @@ function switchTab(tab) {
     switchAdminSub(CURRENT_ADMIN_SUB);
   } else if (tab === 'od') {
     initOdTab();
+  } else if (tab === 'dashboard') {
+    initDashboardTab();
   } else if (tab === 'take') {
     if (!TAKE_BOOT) loadTakeBootstrap(false);
     else renderTakeScreen();
@@ -1847,6 +1990,7 @@ async function loadAdminSettingsPane() {
   document.getElementById('cfg-gh-token').value = '';
   document.getElementById('cfg-gh-token').placeholder = s.hasGithubToken ? `Saved (${s.githubTokenMasked})` : 'github_pat_...';
 
+  renderPeriodsEditorUI();
   const base = window.location.origin + window.location.pathname;
   const onboardUrl = `${base}?api=${encodeURIComponent(DeptAPI.getUrl())}`;
   document.getElementById('onboard-url-box').value = onboardUrl;
@@ -2057,6 +2201,7 @@ function renderTakeScreen() {
   document.getElementById('take-ex-edit-row').classList.toggle('hidden', !isHodOrAdmin);
 
   renderTodayTimetableCards();
+  renderWeeklyTimetable();
   populateTakeSubjectsDropdown();
 }
 
@@ -2280,13 +2425,15 @@ function canonicalPeriodClient(list) {
 }
 
 function buildDisplayRollClient(students) {
-  const freq = {};
-  students.forEach(s => { const s3 = s.rollNo.slice(-3); freq[s3] = (freq[s3] || 0) + 1; });
-  const map = {};
-  students.forEach(s => {
+  const sorted = (students || []).slice().sort((a, b) => {
+    const aLe = /5A/i.test(a.rollNo) ? 1 : 0, bLe = /5A/i.test(b.rollNo) ? 1 : 0;
+    return aLe !== bLe ? aLe - bLe : a.rollNo.localeCompare(b.rollNo);
+  });
+  const seen = {}, map = {};
+  sorted.forEach(s => {
     const r = s.rollNo, s3 = r.slice(-3), isLe = /5A/i.test(r), yr = (r.match(/^(\d{2})/) || [])[1] || '';
-    if (freq[s3] > 1) map[r] = yr ? `${yr}${isLe ? 'L' : ''}-${s3}` : r.slice(-5);
-    else if (isLe && yr) map[r] = `${yr}-${s3}`;
+    const k = (isLe ? 'LE_' : 'REG_') + yr;
+    if (!seen[k] && yr) { seen[k] = true; map[r] = `${yr}-${s3}`; }
     else map[r] = s3;
   });
   return map;
@@ -2567,11 +2714,13 @@ function openConfirmScreen() {
     `Subject: ${p.subjectLabel || p.subjectId}${p.batch !== 'ALL' ? ' (' + p.batch + ')' : ''}`,
     p.topic ? `Topic: ${p.topic}` : null,
     `Present: ${pres} | Absent: ${abs.length}${ods.length ? ' | OD: ' + ods.length : ''}`,
-    `Absentees: ${abs.length ? abs.map(s => s.displayRoll).join(', ') : 'None (100% Present)'}`,
-    ods.length ? `OD: ${ods.map(s => s.displayRoll).join(', ')}` : null
+    `Absentees: ${abs.length ? abs.map(s => s.waRoll || s.displayRoll).join(', ') : 'None (100% Present)'}`,
+    ods.length ? `OD: ${ods.map(s => s.waRoll || s.displayRoll).join(', ')}` : null
   ].filter(Boolean);
 
-  document.getElementById('cf-wa-text').value = lines.join('\n');
+  const cfTa = document.getElementById('cf-wa-text');
+  cfTa.value = lines.join('\n');
+  autoResizeTa(cfTa);
   updateCfWaLink();
 
   document.getElementById('cf-abs-preview').innerHTML = abs.length
@@ -2971,6 +3120,561 @@ async function recomputeRollupUI(sectionId) {
   try {
     const res = await DeptAPI.call('recomputeSectionRollup', [sectionId]);
     showToast(`Rebuilt ${res.sectionId} rollup (${res.students} students, ${res.rowsScanned} rows)!`, 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+
+
+/* ============================================================================
+ *  PHASE 3 FRONTEND — DASHBOARDS, 5-STATE ALERTS, WEEKLY TT, PHOTOS & EXPORTS
+ * ============================================================================ */
+
+let CURRENT_DASH_SUB = 'overview';
+let DASH_OV_DATA = null;
+let DASH_OV_FILTER = 'ALL';
+let DASH_PEND_DATA = null;
+let DASH_AL_DATA = null;
+let DASH_DIR_LIST = [];
+let EDIT_PERIODS = [];
+
+function autoResizeTa(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.max(110, el.scrollHeight + 4) + 'px';
+}
+
+/* ==================== WEEKLY TIMETABLE ON TAKE TAB ==================== */
+function renderWeeklyTimetable() {
+  const body = document.getElementById('take-weekly-tt-body');
+  if (!body || !TAKE_BOOT) return;
+  const slots = TAKE_BOOT.allMyTimetable || [];
+  if (!slots.length) {
+    body.innerHTML = '<div style="font-size:0.78rem; color:var(--muted);">No timetable slots assigned to your ID yet.</div>';
+    return;
+  }
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const todayShort = TAKE_BOOT.todayShort || '';
+  const byDay = {};
+  slots.forEach((sl, idx) => {
+    if (!byDay[sl.day]) byDay[sl.day] = [];
+    byDay[sl.day].push({ sl, idx });
+  });
+
+  body.innerHTML = `<table><thead><tr><th>Day</th><th>Scheduled Classes (Tap to Auto-Fill)</th></tr></thead><tbody>` +
+    days.map(d => {
+      const list = (byDay[d] || []).sort((a, b) => a.sl.period.localeCompare(b.sl.period));
+      const isToday = d === todayShort;
+      const cells = list.length
+        ? list.map(x => `<button type="button" class="chip" style="margin:2px 4px 2px 0;" onclick="applyAnyTtSlotUI(${x.idx})">${escHtml(x.sl.period)} • ${escHtml(x.sl.subjectLabel)} (${escHtml(x.sl.sectionId)}${x.sl.batch !== 'ALL' ? ' ' + escHtml(x.sl.batch) : ''})</button>`).join('')
+        : '<span style="color:var(--muted);">—</span>';
+      return `<tr class="${isToday ? 'tt-today-row' : ''}"><td style="white-space:nowrap;">${d}${isToday ? '<span class="today-pill">TODAY</span>' : ''}</td><td>${cells}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+function applyAnyTtSlotUI(idx) {
+  const sl = TAKE_BOOT && TAKE_BOOT.allMyTimetable && TAKE_BOOT.allMyTimetable[idx];
+  if (!sl) return;
+  document.getElementById('chk-proxy-mode').checked = false;
+  document.getElementById('proxy-reason-wrap').classList.add('hidden');
+  populateTakeSubjectsDropdown();
+  document.getElementById('take-subject').value = sl.subjectId;
+  onTakeSubjectChange(true);
+  if (sl.batch && sl.batch !== 'ALL') document.getElementById('take-batch').value = sl.batch;
+  TAKE_STATE.selectedPeriods = expandPeriodClient(sl.period);
+  syncTakeHours();
+  refreshSubmittedPeriodsUI();
+  document.getElementById('take-weekly-tt-det').open = false;
+  showToast(`Filled ${sl.subjectLabel} (${sl.period})`, 'success');
+}
+
+/* ==================== FACULTY MY SUBJECT STATS & TOPICS ==================== */
+function openMySubjectStatsUI() {
+  const subs = (CTX && CTX.visibleSubjects && CTX.visibleSubjects.length) ? CTX.visibleSubjects : (CTX ? CTX.assignedSubjects : []);
+  if (!subs || !subs.length) { showToast('No subjects assigned.', 'error'); return; }
+  const opts = subs.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} — ${escHtml(s.sectionId)}</option>`).join('');
+  openModal('My Subject Stats & Topics', `
+    <div style="margin-bottom:9px;"><label>Subject</label><select id="mss-sub" onchange="loadMySubjectStatsBody()">${opts}</select></div>
+    <div id="mss-body"><div style="font-size:0.8rem; color:var(--muted);">Loading…</div></div>
+  `);
+  loadMySubjectStatsBody();
+}
+
+async function loadMySubjectStatsBody() {
+  const sid = document.getElementById('mss-sub').value;
+  if (!sid) return;
+  setLoading(true);
+  try {
+    const d = await DeptAPI.call('getSubjectStats', [sid]);
+    const low = d.students.filter(s => s.held > 0 && s.pct < d.condonationLimit).sort((a, b) => a.pct - b.pct);
+    document.getElementById('mss-body').innerHTML = `
+      <div class="grid-3">
+        <div class="stat-tile"><div class="num">${d.sessionsCount}</div><div class="lbl">Sessions</div></div>
+        <div class="stat-tile"><div class="num">${d.avgPct}%</div><div class="lbl">Class Avg</div></div>
+        <div class="stat-tile" style="background:var(--red-bg); color:var(--red);"><div class="num">${d.below75Count}</div><div class="lbl">&lt;${d.condonationLimit}%</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="exportRegisterExcelUI('${escAttr(sid)}')">Excel Register</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="printRegisterPdfUI('${escAttr(sid)}')">Print A4 PDF</button>
+      </div>
+      <label>Students Below ${d.condonationLimit}% (${low.length})</label>
+      <div style="max-height:170px; overflow:auto; margin-bottom:10px;">
+        ${low.map(s => `<div class="item-card" style="padding:7px 10px; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
+          <div><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
+          <span class="role-badge ${s.pct < d.detentionLimit ? 'red' : 'amber'}">${s.pct}% (${s.attended}/${s.held})</span>
+        </div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">No students below threshold!</div>'}
+      </div>
+      <div class="card-hdr-row" style="margin-bottom:4px;">
+        <label style="margin:0;">Topics Covered (${d.topics.length})</label>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportTopicsCsvUI('${escAttr(sid)}')">Export CSV</button>
+      </div>
+      <div style="max-height:160px; overflow:auto;">
+        ${d.topics.map(t => `<div style="font-size:0.75rem; padding:4px 0; border-bottom:1px solid var(--border);"><strong>${escHtml(formatDateDMY(t.date))} (${escHtml(t.period)})</strong>: ${escHtml(t.topic || '—')} <span style="color:var(--muted);">• ${escHtml(t.markedByName)}</span></div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">No topics logged yet.</div>'}
+      </div>`;
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== DASHBOARD TAB CONTROLLER ==================== */
+function renderDashboardPreview() { /* Replaced by Phase 3 Dashboard */ }
+
+function initDashboardTab() {
+  const secs = (CTX && CTX.sections) || [];
+  const canAll = CTX && (CTX.user.baseRole === 'ADMIN' || CTX.user.baseRole === 'HOD' || CTX.user.isDeptAttCoord);
+  const secOpts = (canAll && secs.length > 1 ? '<option value="ALL">All Sections</option>' : '') +
+    secs.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+
+  ['dash-ov-sec', 'dash-pend-sec', 'dash-al-sec', 'dash-dir-sec'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.options.length) el.innerHTML = secOpts;
+  });
+
+  const today = (TAKE_BOOT && TAKE_BOOT.today) || (CTX && CTX.today) || '';
+  if (!document.getElementById('dash-pend-date').value) document.getElementById('dash-pend-date').value = today;
+  if (!document.getElementById('dash-al-date').value) document.getElementById('dash-al-date').value = today;
+
+  const isHodOrAdmin = CTX && (CTX.user.baseRole === 'HOD' || CTX.user.baseRole === 'ADMIN');
+  document.getElementById('dtab-audit').classList.toggle('hidden', !isHodOrAdmin);
+
+  const expSel = document.getElementById('exp-subject');
+  if (expSel && !expSel.options.length) {
+    const subs = (CTX && CTX.visibleSubjects) || [];
+    expSel.innerHTML = subs.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} — ${escHtml(s.sectionId)}</option>`).join('');
+  }
+  switchDashSub(CURRENT_DASH_SUB);
+}
+
+function switchDashSub(sub) {
+  CURRENT_DASH_SUB = sub;
+  ['overview', 'pending', 'alerts', 'directory', 'exports', 'audit'].forEach(s => {
+    document.getElementById('dtab-' + s).classList.toggle('active', s === sub);
+    document.getElementById('dpane-' + s).classList.toggle('hidden', s !== sub);
+  });
+  if (sub === 'overview') loadDashOverview();
+  else if (sub === 'pending') { loadDashPending(); loadDayExceptionsUI(); }
+  else if (sub === 'alerts') loadDashParentAlerts();
+  else if (sub === 'directory') loadDashDirectory();
+  else if (sub === 'audit') loadHodAuditTab();
+}
+
+/* ==================== DASH: OVERVIEW & 75% PREDICTOR ==================== */
+async function loadDashOverview() {
+  setLoading(true);
+  try {
+    DASH_OV_DATA = await DeptAPI.call('getDashboardSummary', [{
+      sectionId: document.getElementById('dash-ov-sec').value,
+      fromDate: document.getElementById('dash-ov-from').value,
+      toDate: document.getElementById('dash-ov-to').value
+    }]);
+    const sm = DASH_OV_DATA.summary;
+    document.getElementById('dash-ov-tiles').innerHTML = `
+      <div class="stat-tile"><div class="num">${sm.total}</div><div class="lbl">Students</div></div>
+      <div class="stat-tile" style="background:var(--green-bg); color:var(--green);"><div class="num">${sm.safe}</div><div class="lbl">Safe ≥${DASH_OV_DATA.condonationLimit}%</div></div>
+      <div class="stat-tile" style="background:var(--amber-bg); color:var(--amber);"><div class="num">${sm.condonation}</div><div class="lbl">Condonation</div></div>
+      <div class="stat-tile" style="background:var(--red-bg); color:var(--red);"><div class="num">${sm.detention}</div><div class="lbl">Detention &lt;${DASH_OV_DATA.detentionLimit}%</div></div>
+      <div class="stat-tile" style="background:var(--blue-bg); color:var(--blue);"><div class="num">${sm.streak3}</div><div class="lbl">3+ Consec Abs</div></div>`;
+    renderDashOverviewList();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function setDashFilter(f) {
+  DASH_OV_FILTER = f;
+  document.querySelectorAll('#dash-ov-chips .chip-toggle').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  renderDashOverviewList();
+}
+
+function renderDashOverviewList() {
+  if (!DASH_OV_DATA) return;
+  const q = String(document.getElementById('dash-ov-search').value || '').trim().toLowerCase();
+  const list = (DASH_OV_DATA.students || []).filter(s => {
+    if (DASH_OV_FILTER === 'DETENTION' && s.band !== 'DETENTION') return false;
+    if (DASH_OV_FILTER === 'CONDONATION' && s.band !== 'CONDONATION') return false;
+    if (DASH_OV_FILTER === 'SAFE' && s.band !== 'SAFE') return false;
+    if (DASH_OV_FILTER === 'STREAK3' && s.consecAbsent < 3) return false;
+    if (q && !s.rollNo.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => a.pct - b.pct);
+
+  document.getElementById('dash-ov-list').innerHTML = list.slice(0, 150).map(s => `
+    <div class="item-card" style="padding:9px 11px;">
+      <div class="item-top">
+        <div>
+          <div class="item-title"><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
+          <div class="item-meta">
+            <strong>${escHtml(s.sectionId)}</strong> • ${s.attended}/${s.held}h${s.od ? ` (incl. ${s.od} OD)` : ''}
+            ${s.needed75 > 0 ? ` • <strong style="color:var(--red);">Need +${s.needed75} cls for ${DASH_OV_DATA.condonationLimit}%</strong>` : ''}
+            ${s.consecAbsent >= 3 ? ` • <span class="role-badge red">${s.consecAbsent}d streak</span>` : ''}
+          </div>
+        </div>
+        <span class="role-badge ${s.band === 'DETENTION' ? 'red' : (s.band === 'CONDONATION' ? 'amber' : 'green')}">${s.pct}%</span>
+      </div>
+    </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No students match this filter.</div>';
+}
+
+/* ==================== DASH: 5-STATE PENDING & DAY EXCEPTIONS ==================== */
+async function loadDashPending() {
+  setLoading(true);
+  try {
+    DASH_PEND_DATA = await DeptAPI.call('getPendingPeriods', [{
+      date: document.getElementById('dash-pend-date').value,
+      sectionId: document.getElementById('dash-pend-sec').value
+    }]);
+    const b = document.getElementById('dash-pend-banner');
+    b.classList.toggle('hidden', !DASH_PEND_DATA.isDayOrderOverride);
+    if (DASH_PEND_DATA.isDayOrderOverride) b.textContent = `Day-Order Override active: Following ${DASH_PEND_DATA.effectiveDay}'s timetable.`;
+
+    const c = DASH_PEND_DATA.counts;
+    document.getElementById('dash-pend-counts').innerHTML = `
+      <span class="role-badge green">Submitted: ${c.submitted}</span>
+      <span class="role-badge amber">Partial Lab: ${c.partial}</span>
+      <span class="role-badge red">Pending: ${c.pending}</span>
+      <span class="role-badge blue">Exception: ${c.exception}</span>
+      <span class="role-badge">Upcoming: ${c.upcoming}</span>`;
+
+    const badgeCls = st => st === 'Submitted' ? 'green' : (st === 'Pending' ? 'red' : (st === 'Partial Lab' ? 'amber' : (st === 'Exception' ? 'blue' : '')));
+    document.getElementById('dash-pend-list').innerHTML = (DASH_PEND_DATA.slots || []).map(sl => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escHtml(sl.sectionId)} • ${escHtml(sl.period)} — ${escHtml(sl.subjectLabel)}${sl.batch !== 'ALL' ? ' (' + escHtml(sl.batch) + ')' : ''}</div>
+            <div class="item-meta">Faculty: <strong>${escHtml(sl.facultyName)}</strong> • ${escHtml(sl.detail)}</div>
+          </div>
+          <span class="role-badge ${badgeCls(sl.state)}">${escHtml(sl.state)}</span>
+        </div>
+      </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No timetable slots scheduled for ' + escHtml(DASH_PEND_DATA.effectiveDay) + '.</div>';
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function copyPendingWhatsAppUI() {
+  if (!DASH_PEND_DATA) return;
+  const pend = (DASH_PEND_DATA.slots || []).filter(s => s.state === 'Pending' || s.state === 'Partial Lab');
+  if (!pend.length) { showToast('No pending periods to nudge!', 'success'); return; }
+  const lines = [`*Pending Attendance (${formatDateDMY(DASH_PEND_DATA.date)})*`, ...pend.map(s => `• ${s.sectionId} | ${s.period} | ${s.subjectLabel} — ${s.facultyName} (${s.state})`)];
+  copyTextValue(lines.join('\n'), 'Pending list copied for WhatsApp!');
+}
+
+async function loadDayExceptionsUI() {
+  try {
+    const list = await DeptAPI.call('listDayExceptions', [{}]);
+    document.getElementById('dash-ex-list').innerHTML = (list || []).map(ex => `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">${escHtml(formatDateDMY(ex.date))} • ${escHtml(ex.type)}${ex.followDay ? ' → ' + escHtml(ex.followDay) : ''}</div>
+            <div class="item-meta">Scope: <strong>${escHtml(ex.scope)}</strong> • Periods: ${escHtml(ex.period)}${ex.note ? ' • ' + escHtml(ex.note) : ''}</div>
+          </div>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteDayExUI('${escAttr(ex.exId)}')">Del</button>
+        </div>
+      </div>`).join('') || '<div style="font-size:0.8rem; color:var(--muted);">No day exceptions set.</div>';
+  } catch (e) {}
+}
+
+function openDayExceptionModal() {
+  const secs = (CTX && CTX.sections) || [];
+  const canAll = CTX && CTX.capabilities && CTX.capabilities.canCrossSectionOd;
+  const scopeOpts = (canAll ? '<option value="ALL">All ECE Sections</option>' : '') + secs.map(s => `<option value="${escAttr(s.sectionId)}">${escHtml(s.label)}</option>`).join('');
+  openModal('Add Day Exception / Day-Order Swap', `
+    <div class="grid-2 stack-sm">
+      <div><label>Date</label><input type="date" id="dex-date" value="${escAttr(document.getElementById('dash-pend-date').value)}"></div>
+      <div><label>Type</label>
+        <select id="dex-type" onchange="document.getElementById('dex-follow-wrap').classList.toggle('hidden', this.value!=='Day_Order')">
+          <option value="Holiday">Holiday</option>
+          <option value="Exam">Mid / Lab Exam</option>
+          <option value="Cancelled">Class Cancelled / CRT</option>
+          <option value="Day_Order">Day-Order Swap (e.g., Sat follows Tue)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2 stack-sm">
+      <div><label>Scope</label><select id="dex-scope">${scopeOpts}</select></div>
+      <div><label>Periods</label><input type="text" id="dex-per" value="ALL" placeholder="ALL or P2-P3"></div>
+    </div>
+    <div id="dex-follow-wrap" class="hidden" style="margin-bottom:9px;">
+      <label>Follow Which Day's Timetable?</label>
+      <select id="dex-follow"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select>
+    </div>
+    <div style="margin-bottom:10px;"><label>Note</label><input type="text" id="dex-note" placeholder="e.g., Sankranti Holiday / CRT Drive"></div>
+    <button type="button" class="btn btn-primary" onclick="saveDayExUI()">Save Exception</button>
+  `);
+}
+
+async function saveDayExUI() {
+  setLoading(true);
+  try {
+    await DeptAPI.call('saveDayException', [{
+      date: document.getElementById('dex-date').value,
+      type: document.getElementById('dex-type').value,
+      scope: document.getElementById('dex-scope').value,
+      period: document.getElementById('dex-per').value.trim() || 'ALL',
+      followDay: document.getElementById('dex-type').value === 'Day_Order' ? document.getElementById('dex-follow').value : '',
+      note: document.getElementById('dex-note').value.trim()
+    }]);
+    closeModal();
+    showToast('Exception saved!', 'success');
+    loadDashPending();
+    loadDayExceptionsUI();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function deleteDayExUI(exId) {
+  setLoading(true);
+  try {
+    await DeptAPI.call('deleteDayException', [exId]);
+    showToast('Exception removed', 'success');
+    loadDashPending();
+    loadDayExceptionsUI();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== DASH: CONSOLIDATED PARENT ALERTS ==================== */
+async function loadDashParentAlerts() {
+  setLoading(true);
+  try {
+    DASH_AL_DATA = await DeptAPI.call('getDailyAbsentees', [{
+      date: document.getElementById('dash-al-date').value,
+      sectionId: document.getElementById('dash-al-sec').value
+    }]);
+    const list = DASH_AL_DATA.absentees || [];
+    document.getElementById('dash-al-list').innerHTML = list.map(s => {
+      const msg = `Dear Parent, your ward ${s.name} (${s.rollNo}, ${s.sectionId}) was absent on ${formatDateDMY(DASH_AL_DATA.date)} in ${s.periods.join(', ')} (${s.subjects.join(', ')}). - VMTW ECE`;
+      const waHref = s.parentMobile ? `https://wa.me/91${s.parentMobile}?text=${encodeURIComponent(msg)}` : '';
+      return `<div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title"><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
+            <div class="item-meta">Absent in: <strong>${escHtml(s.periods.join(', '))}</strong> (${escHtml(s.subjects.join(', '))})</div>
+          </div>
+          ${waHref ? `<a class="btn btn-green btn-sm" href="${waHref}" target="_blank" rel="noopener">WA Parent</a>` : '<span class="role-badge red">No Phone</span>'}
+        </div>
+      </div>`;
+    }).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No absentees recorded for this date.</div>';
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function copyDailyAbsenteesUI() {
+  if (!DASH_AL_DATA || !DASH_AL_DATA.absentees.length) { showToast('No absentees to copy', 'info'); return; }
+  const lines = [`*Daily Absentees (${formatDateDMY(DASH_AL_DATA.date)})*`, ...DASH_AL_DATA.absentees.map(s => `• ${s.rollNo} ${s.name} — ${s.periods.join(', ')}`)];
+  copyTextValue(lines.join('\n'), 'Consolidated absentees copied!');
+}
+
+/* ==================== DASH: DIRECTORY & STUDENT PROFILE + INDEXEDDB PHOTOS ==================== */
+async function loadDashDirectory() {
+  setLoading(true);
+  try {
+    const sec = document.getElementById('dash-dir-sec').value;
+    DASH_DIR_LIST = await DeptAPI.call('listStudents', [{ sectionId: sec === 'ALL' ? '' : sec, status: 'Active' }]) || [];
+    renderDashDirectory();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderDashDirectory() {
+  const q = String(document.getElementById('dash-dir-q').value || '').trim().toLowerCase();
+  const list = DASH_DIR_LIST.filter(s => !q || s.rollNo.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  document.getElementById('dash-dir-list').innerHTML = list.slice(0, 120).map(s => `
+    <div class="item-card" style="padding:8px 11px;">
+      <div class="item-top">
+        <div>
+          <div class="item-title"><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">${escHtml(s.rollNo)}</button> • ${escHtml(s.name)}</div>
+          <div class="item-meta">${escHtml(s.sectionId)}${s.batch ? ' • Batch ' + escHtml(s.batch) : ''}${s.parentMobile ? ' • Parent: ' + escHtml(s.parentMobile) : ''}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openStudentProfileUI('${escAttr(s.rollNo)}')">Profile</button>
+      </div>
+    </div>`).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No students found.</div>';
+}
+
+function openPhotoDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('vmtw_dept_photos_v1', 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('photos')) req.result.createObjectStore('photos'); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function getCachedPhotoUrl(rollNo) {
+  try {
+    const db = await openPhotoDb();
+    return await new Promise(res => {
+      const tx = db.transaction('photos', 'readonly').objectStore('photos').get(rollNo);
+      tx.onsuccess = () => res(tx.result || null);
+      tx.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+async function putCachedPhotoUrl(rollNo, dataUrl) {
+  try {
+    const db = await openPhotoDb();
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').put(dataUrl, rollNo);
+  } catch (e) {}
+}
+
+async function openStudentProfileUI(rollNo) {
+  setLoading(true);
+  try {
+    const p = await DeptAPI.call('getStudentProfile', [rollNo]);
+    const initials = (p.name || p.rollNo).split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+    openModal('Student Profile', `
+      <div class="profile-hdr">
+        <div id="prof-photo-box" class="profile-photo">${escHtml(initials)}</div>
+        <div>
+          <div style="font-weight:800; font-size:0.98rem;">${escHtml(p.name)}</div>
+          <div class="mono" style="font-size:0.8rem; color:var(--muted);">${escHtml(p.rollNo)} • ${escHtml(p.sectionId)}${p.batch ? ' (' + escHtml(p.batch) + ')' : ''}</div>
+          <div style="margin-top:4px;">
+            <span class="role-badge ${p.overallPct < 65 ? 'red' : (p.overallPct < 75 ? 'amber' : 'green')}">Overall: ${p.overallPct}% (${p.overallAttended}/${p.overallHeld}h)</span>
+            ${p.consecAbsent >= 3 ? `<span class="role-badge red">${p.consecAbsent}d absent streak</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${p.parentMobile ? `<div class="grid-2" style="margin-bottom:10px;">
+        <a class="btn btn-outline btn-sm" style="width:100%;" href="tel:${escAttr(p.parentMobile)}">📞 Call Parent</a>
+        <a class="btn btn-green btn-sm" style="width:100%;" href="https://wa.me/91${escAttr(p.parentMobile)}?text=${encodeURIComponent(`Hello, regarding ${p.name} (${p.rollNo}) attendance (${p.overallPct}%). - VMTW ECE`)}" target="_blank" rel="noopener">💬 WA Parent</a>
+      </div>` : ''}
+      <label>Subject-wise Breakdown</label>
+      <div style="margin-bottom:10px;">
+        ${p.subjects.map(s => `<div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0; border-bottom:1px solid var(--border);">
+          <span>${escHtml(s.label)}${!s.includeInOverallPct ? ' <small style="color:var(--muted);">(Non-Core)</small>' : ''}</span>
+          <strong>${s.pct}% (${s.attended}/${s.held})</strong>
+        </div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">No attendance logged yet.</div>'}
+      </div>
+      <label>Recent Absences</label>
+      <div>${p.recentAbsents.map(a => `<div style="font-size:0.76rem; color:var(--muted); padding:2px 0;">• ${escHtml(formatDateDMY(a.date))} (${escHtml(a.period)}) — ${escHtml(a.subject)}</div>`).join('') || '<div style="font-size:0.78rem; color:var(--muted);">None recorded.</div>'}</div>
+    `);
+
+    // Load cached or Drive photo asynchronously
+    const cached = await getCachedPhotoUrl(rollNo);
+    const applyImg = url => {
+      const box = document.getElementById('prof-photo-box');
+      if (box && url) box.outerHTML = `<img src="${url}" class="profile-photo" alt="${escAttr(p.name)}">`;
+    };
+    if (cached) applyImg(cached);
+    else {
+      DeptAPI.call('getStudentPhotoBase64', [rollNo]).then(r => {
+        if (r && r.found && r.dataUrl) { putCachedPhotoUrl(rollNo, r.dataUrl); applyImg(r.dataUrl); }
+      }).catch(() => {});
+    }
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function loadHodAuditTab() {
+  setLoading(true);
+  try {
+    const logs = await DeptAPI.call('getAuditLog', [100]);
+    document.getElementById('dash-audit-body').innerHTML = buildAuditTableHtml(logs);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ON-DEMAND REGISTER & TOPICS EXPORTS ==================== */
+async function exportRegisterExcelUI(overrideSubId) {
+  const sid = overrideSubId || document.getElementById('exp-subject').value;
+  if (!sid) { showToast('Select a subject', 'error'); return; }
+  setLoading(true);
+  try {
+    const d = await DeptAPI.call('getRegisterData', [{ subjectId: sid, fromDate: document.getElementById('exp-from').value, toDate: document.getElementById('exp-to').value }]);
+    const ths = d.sessions.map(s => `<th>${escHtml(formatDateDMY(s.date))}<br>${escHtml(s.period)}</th>`).join('');
+    const trs = d.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escHtml(r.rollNo)}</td><td>${escHtml(r.name)}</td>${r.cells.map(c => `<td>${escHtml(c)}</td>`).join('')}<td>${r.attended}/${r.held}</td><td>${r.pct}%</td></tr>`).join('');
+    const xlsHtml = `<html><head><meta charset="utf-8"></head><body><h3>${escHtml(d.collegeName)} — ${escHtml(d.deptName)}</h3><h4>${escHtml(d.subject.label)} (${escHtml(d.subject.sectionId)})</h4><table border="1"><thead><tr><th>#</th><th>Roll No</th><th>Name</th>${ths}<th>Att/Held</th><th>%</th></tr></thead><tbody>${trs}</tbody></table></body></html>`;
+    const blob = new Blob([xlsHtml], { type: 'application/vnd.ms-excel' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Register_${d.subject.sectionId}_${d.subject.label.replace(/\W+/g, '_')}.xls`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Excel register downloaded!', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function printRegisterPdfUI(overrideSubId) {
+  const sid = overrideSubId || document.getElementById('exp-subject').value;
+  if (!sid) { showToast('Select a subject', 'error'); return; }
+  setLoading(true);
+  try {
+    const d = await DeptAPI.call('getRegisterData', [{ subjectId: sid, fromDate: document.getElementById('exp-from').value, toDate: document.getElementById('exp-to').value }]);
+    const ths = d.sessions.map(s => `<th>${escHtml(formatDateDMY(s.date).slice(0, 5))}<br>${escHtml(s.period)}</th>`).join('');
+    const trs = d.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escHtml(r.rollNo)}</td><td>${escHtml(r.name)}</td>${r.cells.map(c => `<td style="text-align:center;">${escHtml(c)}</td>`).join('')}<td style="text-align:center;">${r.attended}/${r.held}</td><td style="text-align:center;"><b>${r.pct}%</b></td></tr>`).join('');
+    const win = window.open('', '_blank');
+    win.document.write(`<!DOCTYPE html><html><head><title>Register - ${escHtml(d.subject.label)}</title><style>body{font-family:Arial,sans-serif;font-size:10px;margin:12px;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #444;padding:3px 4px;}th{background:#eef2ff;}@page{size:A4 landscape;margin:10mm;}</style></head><body><h3 style="margin:0;">${escHtml(d.collegeName)} — ${escHtml(d.deptName)}</h3><p style="margin:4px 0 8px;"><strong>Subject:</strong> ${escHtml(d.subject.label)} | <strong>Section:</strong> ${escHtml(d.subject.sectionId)} | <strong>Sessions:</strong> ${d.sessions.length}</p><table><thead><tr><th>#</th><th>Roll No</th><th>Name</th>${ths}<th>Att/Held</th><th>%</th></tr></thead><tbody>${trs}</tbody></table><script>window.onload=()=>window.print();<\/script></body></html>`);
+    win.document.close();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function exportTopicsCsvUI(overrideSubId) {
+  const sid = overrideSubId || document.getElementById('exp-subject').value;
+  if (!sid) { showToast('Select a subject', 'error'); return; }
+  setLoading(true);
+  try {
+    const d = await DeptAPI.call('getSubjectStats', [sid]);
+    const lines = ['Date,Period,Batch,Hours,Topic,Faculty'];
+    d.topics.forEach(t => lines.push([t.date, t.period, t.batch, t.hours, '"' + String(t.topic || '').replace(/"/g, '""') + '"', '"' + String(t.markedByName || '').replace(/"/g, '""') + '"'].join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Topics_${d.subject.sectionId}_${d.subject.label.replace(/\W+/g, '_')}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Topics CSV downloaded!', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== ADMIN: PERIODS & TIMINGS EDITOR ==================== */
+function renderPeriodsEditorUI() {
+  EDIT_PERIODS = ((CTX && CTX.periods) || []).map(p => ({ ...p }));
+  drawPeriodsRowsUI();
+}
+function drawPeriodsRowsUI() {
+  const el = document.getElementById('cfg-periods-list');
+  if (!el) return;
+  el.innerHTML = EDIT_PERIODS.map((p, i) => `
+    <div class="per-row-edit">
+      <input type="text" value="${escAttr(p.id)}" onchange="EDIT_PERIODS[${i}].id=this.value.trim().toUpperCase()" placeholder="P1">
+      <input type="time" value="${escAttr(p.start)}" onchange="EDIT_PERIODS[${i}].start=this.value">
+      <input type="time" value="${escAttr(p.end)}" onchange="EDIT_PERIODS[${i}].end=this.value">
+      <label class="chk-row" style="margin:0; font-size:0.7rem;"><input type="checkbox" ${p.extra ? 'checked' : ''} onchange="EDIT_PERIODS[${i}].extra=this.checked">Ext</label>
+      <button type="button" class="btn btn-red btn-sm" style="padding:5px 7px;" onclick="EDIT_PERIODS.splice(${i},1); drawPeriodsRowsUI();">✕</button>
+    </div>`).join('');
+}
+function addPeriodRowUI() {
+  const nextNum = EDIT_PERIODS.length + 1;
+  EDIT_PERIODS.push({ id: 'P' + nextNum, start: '15:50', end: '16:50', extra: nextNum > 6 });
+  drawPeriodsRowsUI();
+}
+async function savePeriodsConfigUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('savePeriodsConfig', [EDIT_PERIODS]);
+    if (CTX) CTX.periods = res.periods;
+    if (TAKE_BOOT) TAKE_BOOT.periods = res.periods;
+    showToast('Periods & timings saved!', 'success');
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
 }
