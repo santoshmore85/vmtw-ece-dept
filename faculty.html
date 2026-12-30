@@ -437,11 +437,78 @@
     .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .bottom-nav-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
+
+    /* P4.2: Desktop Light-Theme Polish, Tighter Roll-Call Grid, Centered Pop-In & Decluttered HOD */
+    @media (min-width: 720px) {
+      .rc-grid-3 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+      .rc-grid-5 { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    }
+    @media (prefers-color-scheme: light) {
+      .st-card { border-width: 1.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+      .st-card:not(.absent):not(.od) { border-color: #16a34a; background: #dcfce7; }
+      .st-card.absent { border-color: #dc2626; background: #fee2e2; }
+      .st-card.od { border-color: #2563eb; background: #dbeafe; }
+      .glass-card { border-color: rgba(100, 116, 139, 0.34); }
+    }
+
+    /* Centered Pop-In Confirmation Card */
+    .pop-overlay {
+      position: fixed; inset: 0; z-index: 220; display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      padding: 16px;
+    }
+    .pop-card {
+      background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 20px;
+      padding: 22px 24px; text-align: center; max-width: 320px; width: 100%;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
+      animation: popInCard .26s cubic-bezier(.2, .9, .2, 1);
+    }
+    @keyframes popInCard {
+      0% { opacity: 0; transform: scale(.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pop-ico {
+      width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 10px;
+      background: var(--green-bg); color: var(--green); border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 900;
+    }
+    .pop-title { font-weight: 900; font-size: 1.05rem; margin-bottom: 4px; }
+    .pop-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; line-height: 1.4; }
+
+    /* Decluttered HOD Dashboard: Compact 4-Tile Clickable Strip & Single-Row Filter */
+    .hod-filter-row { display: flex; gap: 6px; align-items: center; margin-bottom: 9px; }
+    .hod-filter-row select { flex: 1; min-width: 0; }
+    .stat-strip-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
+    .stat-strip-4 .stat-tile {
+      padding: 7px 4px; cursor: pointer; transition: transform .14s ease, box-shadow .14s ease;
+    }
+    .stat-strip-4 .stat-tile:active { transform: scale(.96); }
+    .stat-strip-4 .stat-tile.active-filter { box-shadow: 0 0 0 2.5px var(--primary); }
+    .stat-strip-4 .stat-tile .num { font-size: 1.08rem; }
+    .stat-strip-4 .stat-tile .lbl { font-size: 0.56rem; letter-spacing: 0.01em; }
+
+    .hod-tabs-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; position: relative; }
+    .hod-tabs-row .sub-tab { padding: 7px 4px; font-size: 0.74rem; text-align: center; }
+    .more-pop {
+      position: absolute; right: 4px; top: 44px; min-width: 156px; z-index: 95;
+      background: var(--nav-bg); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.28); padding: 5px;
+    }
+    .more-pop button {
+      width: 100%; text-align: left; border: none; background: transparent; color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: block;
+    }
+    .more-pop button:hover, .more-pop button.active { background: var(--pill-bg); color: var(--accent-text); }
+
+    /* Dynamic 3-tab or 4-tab Bottom Nav */
+    .bottom-nav-inner.four-tabs { grid-template-columns: repeat(4, 1fr); }
+
   </style>
 </head>
 <body>
 <div id="loader-bar" class="loader-bar hidden"></div>
 <div id="toast-wrap" class="toast-wrap"></div>
+<div id="pop-confirm" class="pop-overlay hidden" onclick="hidePopConfirm()"><div class="pop-card" onclick="event.stopPropagation(); hidePopConfirm();"><div class="pop-ico" id="pop-ico">✓</div><div class="pop-title" id="pop-title">Done!</div><div class="pop-sub" id="pop-sub"></div></div></div>
 
 <div class="container">
   <!-- LOGIN SCREEN -->
@@ -608,7 +675,13 @@
         <div id="fds-output" class="glass-card hidden"></div>
       </div>
       <div id="dpane-daily-tt" class="glass-card hidden">
-        <div class="section-head">My Weekly Timetable (Tap to Auto-Fill)</div>
+        <div class="card-hdr-row" style="margin-bottom:8px;">
+          <div class="section-head" style="margin:0;">My Weekly Timetable</div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openOwnTtCsvModal()">Import CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openOwnTtSlotModal(null)">+ Add Slot</button>
+          </div>
+        </div>
         <div id="take-weekly-tt-body" class="table-wrap"></div>
       </div>
     </div>
@@ -740,47 +813,43 @@
 
     <!-- TAB 2: DASHBOARD (Phase 3 Full — Overview, 5-State Pending, Parent Alerts, Directory, Exports) -->
     <div id="view-dashboard" class="hidden">
-      <div class="sub-tabs">
+      <div class="hod-tabs-row">
         <button type="button" class="sub-tab active" id="dtab-overview" onclick="switchDashSub('overview')">Overview</button>
-        <button type="button" class="sub-tab" id="dtab-od" onclick="switchDashSub('od')">OD Grants</button>
         <button type="button" class="sub-tab" id="dtab-pending" onclick="switchDashSub('pending')">Pending</button>
-        <button type="button" class="sub-tab" id="dtab-alerts" onclick="switchDashSub('alerts')">Parent Alerts</button>
-        <button type="button" class="sub-tab" id="dtab-directory" onclick="switchDashSub('directory')">Directory</button>
-        <button type="button" class="sub-tab" id="dtab-exports" onclick="switchDashSub('exports')">Exports</button>
-        <button type="button" class="sub-tab hidden" id="dtab-audit" onclick="switchDashSub('audit')">Audit Log</button>
+        <button type="button" class="sub-tab" id="dtab-od" onclick="switchDashSub('od')">OD</button>
+        <button type="button" class="sub-tab" id="dtab-alerts" onclick="switchDashSub('alerts')">Alerts</button>
+        <button type="button" class="sub-tab" id="dtab-more" onclick="toggleDashMoreMenu(event)">More ▾</button>
+        <div id="dash-more-menu" class="more-pop hidden">
+          <button type="button" id="dtab-directory" onclick="switchDashSub('directory')">📖 Directory</button>
+          <button type="button" id="dtab-exports" onclick="switchDashSub('exports')">📥 Exports</button>
+          <button type="button" id="dtab-audit" class="hidden" onclick="switchDashSub('audit')">🛡 Audit Log</button>
+        </div>
       </div>
 
-      <!-- DASH: OVERVIEW & SHORTAGES -->
-      <div id="dpane-overview" class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">Attendance Overview &amp; 75% Predictor</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadDashOverview()">↻ Refresh</button>
+      <!-- DASH: OVERVIEW & SHORTAGES (Decluttered) -->
+      <div id="dpane-overview" class="glass-card" style="padding:11px 12px;">
+        <div class="hod-filter-row">
+          <select id="dash-ov-sec" onchange="loadDashOverview()"></select>
+          <button type="button" class="icon-btn" id="btn-ov-dates" title="Date Range Filter" onclick="toggleDashOvDates()">📅</button>
+          <button type="button" class="icon-btn" title="Refresh" onclick="loadDashOverview()">↻</button>
         </div>
-        <div style="margin-bottom:8px;"><label>Section</label><select id="dash-ov-sec" onchange="loadDashOverview()"></select></div>
-        <div class="grid-2" style="margin-bottom:9px;">
+        <div id="dash-ov-dates-wrap" class="grid-2 hidden" style="margin-bottom:8px;">
           <div>
-            <label>From (Optional)</label>
+            <label>From</label>
             <div class="date-wrap">
               <input type="date" id="dash-ov-from" onchange="syncDateDisp('dash-ov-from'); loadDashOverview()" onclick="openDatePicker(this)">
               <span class="date-disp empty" id="disp-dash-ov-from">DD/MM/YYYY</span>
             </div>
           </div>
           <div>
-            <label>To (Optional)</label>
+            <label>To</label>
             <div class="date-wrap">
               <input type="date" id="dash-ov-to" onchange="syncDateDisp('dash-ov-to'); loadDashOverview()" onclick="openDatePicker(this)">
               <span class="date-disp empty" id="disp-dash-ov-to">DD/MM/YYYY</span>
             </div>
           </div>
         </div>
-        <div id="dash-ov-tiles" class="stat-grid-4"></div>
-        <div class="rc-toolbar" id="dash-ov-chips">
-          <button type="button" class="chip-toggle on" data-f="ALL" onclick="setDashFilter('ALL')">All</button>
-          <button type="button" class="chip-toggle danger" data-f="DETENTION" onclick="setDashFilter('DETENTION')">Detention (&lt;65%)</button>
-          <button type="button" class="chip-toggle" data-f="CONDONATION" onclick="setDashFilter('CONDONATION')">Condonation (65–75%)</button>
-          <button type="button" class="chip-toggle" data-f="SAFE" onclick="setDashFilter('SAFE')">Safe (≥75%)</button>
-          <button type="button" class="chip-toggle" data-f="STREAK3" onclick="setDashFilter('STREAK3')">3+ Consec Absent</button>
-        </div>
+        <div id="dash-ov-tiles" class="stat-strip-4"></div>
         <input type="text" id="dash-ov-search" placeholder="Filter by Roll No. or Name..." oninput="renderDashOverviewList()" style="margin-bottom:8px;">
         <div id="dash-ov-list"></div>
       </div>
@@ -1158,10 +1227,11 @@
 
 <!-- BOTTOM NAV -->
 <div class="bottom-nav hidden no-print" id="bottom-nav">
-  <div class="bottom-nav-inner">
+  <div class="bottom-nav-inner" id="bottom-nav-inner">
     <button type="button" class="bnav-item active" id="nav-take" onclick="switchTab('take')"><span class="bico">✓</span><span>Take</span></button>
     <button type="button" class="bnav-item" id="nav-daily" onclick="switchTab('daily')"><span class="bico">📅</span><span>Daily</span></button>
     <button type="button" class="bnav-item" id="nav-register" onclick="switchTab('register')"><span class="bico">📋</span><span>Register</span></button>
+    <button type="button" class="bnav-item hidden" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="bico">📊</span><span>Monitor</span></button>
   </div>
 </div>
 
@@ -1179,7 +1249,7 @@
 <script>
 /* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
 const CLIENT_VERSION = 'DEPT-v1.0.0';
-const CLIENT_BUILD = 'P4.1';
+const CLIENT_BUILD = 'P4.2';
 const STORE_KEYS = {
   apiUrl: 'vmtw_dept_api_url',
   token: 'vmtw_dept_token',
@@ -1262,7 +1332,7 @@ function openModal(title, htmlContent, dismissable = true) {
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = htmlContent;
   document.getElementById('modal-close-x').classList.toggle('hidden', !dismissable);
-  document.getElementById('app-modal').classList.remove('hidden');
+  document.getElementById('app-modal').classList.remove('hidden'); pushNav('modal');
 }
 function closeModal() {
   document.getElementById('app-modal').classList.add('hidden');
@@ -1512,8 +1582,13 @@ function renderShell(isHydrate) {
   const isAdmin = u.baseRole === 'ADMIN';
   const canDash = Boolean(caps.canViewDash || isAdmin || u.baseRole === 'HOD' || u.isDeptAttCoord || (u.coordSections && u.coordSections.length > 0));
   const canOd = Boolean(caps.canManageOd || isAdmin || u.baseRole === 'HOD' || (u.coordSections && u.coordSections.length > 0));
+  const showMonitor = Boolean(canDash || canOd);
   document.getElementById('hdr-btn-admin').classList.toggle('hidden', !isAdmin);
-  document.getElementById('hdr-btn-dash').classList.toggle('hidden', !(canDash || canOd));
+  document.getElementById('hdr-btn-dash').classList.add('hidden');
+  const navMon = document.getElementById('nav-dashboard');
+  const navInner = document.getElementById('bottom-nav-inner');
+  if (navMon) navMon.classList.toggle('hidden', !showMonitor);
+  if (navInner) navInner.classList.toggle('four-tabs', showMonitor);
   const odTabBtn = document.getElementById('dtab-od');
   if (odTabBtn) odTabBtn.classList.toggle('hidden', !canOd);
 
@@ -1522,26 +1597,30 @@ function renderShell(isHydrate) {
   updateOfflineAndSyncBanners();
   checkDraftBanner();
 
-  // Default landing tab: Take Attendance for everyone with teaching load, else Admin/Dashboard
-  if ((CTX.assignedSubjects && CTX.assignedSubjects.length > 0) || !isAdmin) {
-    switchTab('take');
-  } else {
-    switchTab('admin');
-  }
+  // Smart default landing: Monitor for HOD without classes, Admin for Admin without classes, else Take
+  const hasLoad = Boolean(CTX.assignedSubjects && CTX.assignedSubjects.length > 0);
+  if (hasLoad) switchTab('take', true);
+  else if (u.baseRole === 'HOD' || showMonitor) switchTab('dashboard', true);
+  else if (isAdmin) switchTab('admin', true);
+  else switchTab('take', true);
   if (!TAKE_BOOT && !isHydrate) loadTakeBootstrap(false);
   else if (TAKE_BOOT) renderTakeScreen();
   if (u.forcePinChange) openChangePinModal(true);
 }
 
-function switchTab(tab) {
+let CURRENT_VIEW = 'take';
+let LAST_BACK_EXIT_TS = 0;
+function switchTab(tab, fromPop) {
   ['take', 'daily', 'register', 'dashboard', 'admin', 'account'].forEach(t => {
     const v = document.getElementById('view-' + t);
     if (v) v.classList.toggle('hidden', t !== tab);
   });
-  ['take', 'daily', 'register'].forEach(t => {
+  ['take', 'daily', 'register', 'dashboard'].forEach(t => {
     const n = document.getElementById('nav-' + t);
     if (n) n.classList.toggle('active', t === tab);
   });
+  CURRENT_VIEW = tab;
+  if (!fromPop && tab !== 'take') pushNav(tab);
   ['dash', 'admin', 'acct'].forEach(k => {
     const b = document.getElementById('hdr-btn-' + k);
     if (b) b.classList.toggle('active', (k === 'dash' && tab === 'dashboard') || (k === 'admin' && tab === 'admin') || (k === 'acct' && tab === 'account'));
@@ -2813,7 +2892,7 @@ function openRollCallScreen() {
   ['take', 'daily', 'register', 'dashboard', 'admin', 'account'].forEach(t => { const el = document.getElementById('view-' + t); if (el) el.classList.add('hidden'); });
   document.getElementById('view-confirm').classList.add('hidden');
   document.getElementById('bottom-nav').classList.add('hidden');
-  document.getElementById('view-rollcall').classList.remove('hidden');
+  document.getElementById('view-rollcall').classList.remove('hidden'); CURRENT_VIEW = 'rollcall'; pushNav('rollcall');
 
   const p = TAKE_STATE.params;
   document.getElementById('rc-title').textContent = `${p.subjectLabel || p.subjectId} • ${p.sectionId}${p.batch !== 'ALL' ? ' (' + p.batch + ')' : ''}`;
@@ -2968,7 +3047,7 @@ function updateRcCounts() {
 
 function openConfirmScreen() {
   document.getElementById('view-rollcall').classList.add('hidden');
-  document.getElementById('view-confirm').classList.remove('hidden');
+  document.getElementById('view-confirm').classList.remove('hidden'); CURRENT_VIEW = 'confirm'; pushNav('confirm');
 
   const p = TAKE_STATE.params;
   const abs = TAKE_STATE.students.filter(s => TAKE_STATE.statuses[s.rollNo] === 'A');
@@ -3010,7 +3089,7 @@ function openConfirmScreen() {
 
 function backToRollCall() {
   document.getElementById('view-confirm').classList.add('hidden');
-  document.getElementById('view-rollcall').classList.remove('hidden');
+  document.getElementById('view-rollcall').classList.remove('hidden'); CURRENT_VIEW = 'rollcall'; pushNav('rollcall');
 }
 function updateCfWaLink() {
   document.getElementById('cf-wa-link').href = `https://wa.me/?text=${encodeURIComponent(document.getElementById('cf-wa-text').value)}`;
@@ -3054,7 +3133,7 @@ async function commitAttendanceSave() {
     localStorage.removeItem(userKey_('draft'));
     checkDraftBanner();
     const extra = res.mergedOdRolls && res.mergedOdRolls.length ? ` (${res.mergedOdRolls.length} locked OD preserved)` : '';
-    showToast(`Saved ${res.savedCount} records!${extra}`, 'success');
+    showPopConfirm(res.isEdit ? 'Attendance Updated!' : 'Attendance Submitted!', `${p.subjectLabel} • ${p.sectionId} • ${p.period}${extra}`);
     TAKE_STATE.selectedPeriods = [];
     document.getElementById('take-allow-edit').checked = false;
     document.getElementById('take-ex-edit').checked = false;
@@ -3119,7 +3198,7 @@ async function deleteFromConfirmUI() {
     await DeptAPI.call('deleteAttendanceSession', [TAKE_STATE.existingSessionKey, TAKE_STATE.params.sectionId, reason]);
     localStorage.removeItem(userKey_('draft'));
     checkDraftBanner();
-    showToast('Session deleted!', 'success');
+    showPopConfirm('Session Deleted!', 'Attendance entry removed and rollup updated.');
     switchTab('take');
     loadTakeBootstrap(false);
   } catch (err) { handleError(err); }
@@ -3228,7 +3307,7 @@ async function confirmCreateOdUI(payload) {
   setLoading(true);
   try {
     const res = await DeptAPI.call('createOdGrant', [payload]);
-    showToast(`OD Granted! Patched ${res.totalPatched} past row(s).`, 'success');
+    showPopConfirm('OD Granted!', `Hard-locked OD active.${res.totalPatched ? ' Patched ' + res.totalPatched + ' past row(s).' : ''}`);
     document.getElementById('od-rolls').value = '';
     document.getElementById('od-reason').value = '';
     document.getElementById('od-proof').value = '';
@@ -3566,11 +3645,7 @@ async function loadDashOverview() {
       toDate: document.getElementById('dash-ov-to').value
     }]);
     const sm = DASH_OV_DATA.summary;
-    document.getElementById('dash-ov-tiles').innerHTML = `
-      <div class="stat-tile" style="background:var(--green-bg); color:var(--green);"><div class="num">${sm.safe}</div><div class="lbl">Safe ≥${DASH_OV_DATA.condonationLimit}%</div></div>
-      <div class="stat-tile" style="background:var(--amber-bg); color:var(--amber);"><div class="num">${sm.condonation}</div><div class="lbl">Condonation</div></div>
-      <div class="stat-tile" style="background:var(--red-bg); color:var(--red);"><div class="num">${sm.detention}</div><div class="lbl">Detention &lt;${DASH_OV_DATA.detentionLimit}%</div></div>
-      <div class="stat-tile" style="background:var(--blue-bg); color:var(--blue);"><div class="num">${sm.streak3}</div><div class="lbl">3+ Streak (${sm.total})</div></div>`;
+    renderDashOvTiles();
     renderDashOverviewList();
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
@@ -3992,12 +4067,21 @@ function setDateInp(id, val) {
 /* Android Back-Swipe Handler */
 function pushNav(name) { try { history.pushState({ view: name }, ''); } catch (e) {} }
 window.addEventListener('popstate', () => {
+  if (document.getElementById('app-shell').classList.contains('hidden')) return;
+  if (!document.getElementById('pop-confirm').classList.contains('hidden')) { hidePopConfirm(); pushNav(CURRENT_VIEW); return; }
   if (!document.getElementById('app-modal').classList.contains('hidden')) {
     if (MODAL_DISMISSABLE) closeModal();
-    return;
+    pushNav(CURRENT_VIEW); return;
   }
   if (!document.getElementById('view-confirm').classList.contains('hidden')) { backToRollCall(); return; }
   if (!document.getElementById('view-rollcall').classList.contains('hidden')) { exitRollCall(); return; }
+  if (CURRENT_VIEW !== 'take') { switchTab('take', true); pushNav('take'); return; }
+
+  const now = Date.now();
+  if (now - LAST_BACK_EXIT_TS < 2000) return;
+  LAST_BACK_EXIT_TS = now;
+  pushNav('take');
+  showToast('Swipe back again to exit', 'info');
 });
 
 /* Sync DD/MM/YYYY whenever Take screen renders */
@@ -4154,7 +4238,7 @@ async function runTypedSessionDelete(sessionKey, sectionId) {
   setLoading(true);
   try {
     await DeptAPI.call('deleteAttendanceSession', [sessionKey, sectionId, reason]);
-    showToast('Session deleted!', 'success');
+    showPopConfirm('Session Deleted!', 'Attendance entry removed and rollup updated.');
     loadFacultyDailySummary();
     loadTakeBootstrap(false);
   } catch (err) { handleError(err); }
@@ -4253,7 +4337,7 @@ async function pushPortalNowUI(forceAll) {
   setLoading(true);
   try {
     const res = await DeptAPI.call('pushStudentPortalNow', [Boolean(forceAll)]);
-    showToast(`Portal pushed! Sections updated: ${res.pushedSections.length ? res.pushedSections.join(', ') : 'Manifest only'}`, 'success');
+    showPopConfirm('Student Portal Pushed!', res.pushedSections.length ? 'Updated: ' + res.pushedSections.join(', ') : 'Manifest updated.');
     await refreshContext(false);
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
@@ -4290,6 +4374,184 @@ function openTimetableModalUI() {
   renderWeeklyTimetable();
   const bodyHtml = document.getElementById('take-weekly-tt-body') ? document.getElementById('take-weekly-tt-body').innerHTML : '';
   openModal('My Weekly Timetable', bodyHtml || '<div style="font-size:0.82rem; color:var(--muted);">No timetable slots assigned yet.</div>');
+}
+
+
+
+/* ============================================================================
+ *  PHASE 4.2 FRONTEND — POP-IN CONFIRMATIONS, DECLUTTERED HOD & SELF-SERVICE TT
+ * ============================================================================ */
+
+let POP_CONFIRM_TIMER = null;
+function showPopConfirm(title, sub, icon) {
+  document.getElementById('pop-ico').textContent = icon || '✓';
+  document.getElementById('pop-title').textContent = title || 'Done!';
+  document.getElementById('pop-sub').textContent = sub || '';
+  document.getElementById('pop-confirm').classList.remove('hidden');
+  if (navigator.vibrate) navigator.vibrate([18, 40, 22]);
+  if (POP_CONFIRM_TIMER) clearTimeout(POP_CONFIRM_TIMER);
+  POP_CONFIRM_TIMER = setTimeout(hidePopConfirm, 2100);
+}
+function hidePopConfirm() {
+  if (POP_CONFIRM_TIMER) { clearTimeout(POP_CONFIRM_TIMER); POP_CONFIRM_TIMER = null; }
+  document.getElementById('pop-confirm').classList.add('hidden');
+}
+
+/* Decluttered HOD Helpers */
+function toggleDashOvDates() {
+  const w = document.getElementById('dash-ov-dates-wrap');
+  const b = document.getElementById('btn-ov-dates');
+  if (!w) return;
+  w.classList.toggle('hidden');
+  if (b) b.classList.toggle('active', !w.classList.contains('hidden'));
+}
+function toggleDashMoreMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById('dash-more-menu');
+  if (m) m.classList.toggle('hidden');
+}
+document.addEventListener('click', e => {
+  const m = document.getElementById('dash-more-menu');
+  if (m && !m.classList.contains('hidden') && !e.target.closest('.hod-tabs-row')) m.classList.add('hidden');
+});
+
+const _origSwitchDashSub = switchDashSub;
+switchDashSub = function(sub) {
+  const m = document.getElementById('dash-more-menu');
+  if (m) m.classList.add('hidden');
+  _origSwitchDashSub(sub);
+  const moreBtn = document.getElementById('dtab-more');
+  if (moreBtn) moreBtn.classList.toggle('active', ['directory', 'exports', 'audit'].includes(sub));
+};
+
+function renderDashOvTiles() {
+  if (!DASH_OV_DATA) return;
+  const sm = DASH_OV_DATA.summary;
+  const tile = (key, num, lbl, bg, col) =>
+    `<div class="stat-tile ${DASH_OV_FILTER === key ? 'active-filter' : ''}" style="background:${bg}; color:${col};" onclick="toggleDashTileFilter('${key}')"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`;
+  document.getElementById('dash-ov-tiles').innerHTML =
+    tile('SAFE', sm.safe, `Safe ≥${DASH_OV_DATA.condonationLimit}%`, 'var(--green-bg)', 'var(--green)') +
+    tile('CONDONATION', sm.condonation, 'Condon.', 'var(--amber-bg)', 'var(--amber)') +
+    tile('DETENTION', sm.detention, `Det <${DASH_OV_DATA.detentionLimit}%`, 'var(--red-bg)', 'var(--red)') +
+    tile('STREAK3', sm.streak3, '3+ Streak', 'var(--blue-bg)', 'var(--blue)');
+}
+function toggleDashTileFilter(key) {
+  DASH_OV_FILTER = (DASH_OV_FILTER === key) ? 'ALL' : key;
+  renderDashOvTiles();
+  renderDashOverviewList();
+}
+
+/* Override Weekly Timetable to include self-service Edit/Delete buttons */
+renderWeeklyTimetable = function() {
+  const body = document.getElementById('take-weekly-tt-body');
+  if (!body || !TAKE_BOOT) return;
+  const slots = TAKE_BOOT.allMyTimetable || [];
+  if (!slots.length) {
+    body.innerHTML = '<div style="font-size:0.8rem; color:var(--muted);">No timetable slots yet. Tap <strong>+ Add Slot</strong> or <strong>Import CSV</strong> above.</div>';
+    return;
+  }
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const todayShort = TAKE_BOOT.todayShort || '';
+  const byDay = {};
+  slots.forEach((sl, idx) => {
+    if (!byDay[sl.day]) byDay[sl.day] = [];
+    byDay[sl.day].push({ sl, idx });
+  });
+  body.innerHTML = `<table><thead><tr><th>Day</th><th>My Classes (Tap to Auto-Fill • ✕ to Delete)</th></tr></thead><tbody>` +
+    days.map(d => {
+      const list = (byDay[d] || []).sort((a, b) => a.sl.period.localeCompare(b.sl.period));
+      const isToday = d === todayShort;
+      const cells = list.length
+        ? list.map(x => `<span style="display:inline-flex; align-items:center; gap:3px; margin:2px 5px 2px 0;">
+            <button type="button" class="chip" onclick="applyAnyTtSlotUI(${x.idx}); switchTab('take');">${escHtml(x.sl.period)} • ${escHtml(x.sl.subjectLabel)} (${escHtml(x.sl.sectionId)}${x.sl.batch !== 'ALL' ? ' ' + escHtml(x.sl.batch) : ''})</button>
+            <button type="button" style="border:none; background:transparent; color:var(--red); font-weight:900; cursor:pointer; padding:0 3px;" title="Delete slot" onclick="deleteOwnTtSlotUI('${escAttr(x.sl.slotId)}')">✕</button>
+          </span>`).join('')
+        : '<span style="color:var(--muted);">—</span>';
+      return `<tr class="${isToday ? 'tt-today-row' : ''}"><td style="white-space:nowrap;">${d}${isToday ? '<span class="today-pill">TODAY</span>' : ''}</td><td>${cells}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+};
+
+function openOwnTtSlotModal() {
+  const subs = (TAKE_BOOT && TAKE_BOOT.assignedSubjects) || (CTX && CTX.assignedSubjects) || [];
+  if (!subs.length) { showToast('No subjects assigned to your ID yet.', 'error'); return; }
+  const subOpts = subs.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} — ${escHtml(s.sectionId)} (${escHtml(s.category)})</option>`).join('');
+  openModal('Add My Timetable Slot', `
+    <div class="note-box">Automatically cross-checks against all other faculty in the department to prevent section or period clashes.</div>
+    <div class="grid-2">
+      <div><label>Day</label><select id="ott-day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option></select></div>
+      <div><label>Period(s)</label><input type="text" id="ott-per" placeholder="P1 or P3-P4"></div>
+    </div>
+    <div style="margin-bottom:8px;"><label>My Assigned Subject</label><select id="ott-sub">${subOpts}</select></div>
+    <div class="grid-2">
+      <div><label>Batch (Labs Only)</label><input type="text" id="ott-batch" value="ALL" placeholder="ALL / A1"></div>
+      <div><label>Room (Optional)</label><input type="text" id="ott-room" placeholder="e.g., Lab-2"></div>
+    </div>
+    <div id="ott-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:700;"></div>
+    <button type="button" class="btn btn-primary" onclick="saveOwnTtSlotUI()">Save Slot</button>
+  `);
+}
+
+async function saveOwnTtSlotUI() {
+  setLoading(true);
+  try {
+    await DeptAPI.call('saveOwnTimetableSlot', [{
+      day: document.getElementById('ott-day').value,
+      period: document.getElementById('ott-per').value.trim(),
+      subjectId: document.getElementById('ott-sub').value,
+      batch: document.getElementById('ott-batch').value.trim() || 'ALL',
+      room: document.getElementById('ott-room').value.trim()
+    }]);
+    closeModal();
+    showPopConfirm('Timetable Updated!', 'Slot saved with zero clashes.');
+    await loadTakeBootstrap(false);
+    renderWeeklyTimetable();
+  } catch (err) { handleError(err, 'ott-err'); }
+  finally { setLoading(false); }
+}
+
+async function deleteOwnTtSlotUI(slotId) {
+  setLoading(true);
+  try {
+    await DeptAPI.call('deleteOwnTimetableSlot', [slotId]);
+    showToast('Timetable slot removed', 'success');
+    await loadTakeBootstrap(false);
+    renderWeeklyTimetable();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function openOwnTtCsvModal() {
+  openModal('Import My Timetable CSV', `
+    <div class="note-box">
+      Columns: <code>Day</code>, <code>Period</code> (e.g., <code>P1</code> or <code>P3-P4</code>), <code>Subject</code>, optional <code>Section</code>, <code>Batch</code>, <code>Room</code>.<br>
+      Any row clashing with another faculty will be skipped and reported.
+    </div>
+    <input type="file" id="ott-csv-file" accept=".csv" style="margin-bottom:9px;">
+    <div id="ott-csv-err" style="color:var(--red); font-size:0.8rem; margin-bottom:8px; font-weight:700;"></div>
+    <button type="button" class="btn btn-primary" onclick="runOwnTtCsvImportUI()">Upload &amp; Check Clashes</button>
+  `);
+}
+
+function runOwnTtCsvImportUI() {
+  const f = document.getElementById('ott-csv-file').files[0];
+  if (!f) { document.getElementById('ott-csv-err').textContent = 'Select a .csv file first.'; return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    setLoading(true);
+    try {
+      const res = await DeptAPI.call('importOwnTimetableCsv', [reader.result]);
+      const rejHtml = res.rejected && res.rejected.length
+        ? `<div style="margin-top:8px; max-height:170px; overflow:auto; font-size:0.74rem; color:var(--red); white-space:pre-line;">${escHtml(res.rejected.join('\n'))}</div>`
+        : '';
+      openModal('Timetable Import Complete', `
+        <div class="item-card">Added: <strong>${res.added}</strong> • Clashes / Skipped: <strong>${res.skipped}</strong></div>
+        ${rejHtml}
+        <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="closeModal(); loadTakeBootstrap(false);">Done</button>
+      `);
+    } catch (err) { handleError(err, 'ott-csv-err'); }
+    finally { setLoading(false); }
+  };
+  reader.readAsText(f);
 }
 
 </script>

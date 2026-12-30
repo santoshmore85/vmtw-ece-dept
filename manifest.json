@@ -1,11 +1,15 @@
 {
   "name": "VMTW ECE Dept Attendance",
   "short_name": "ECE Dept Att",
-  "description": "Multi-faculty attendance portal for VMTW ECE Department (DEPT-v1.0.0)",
   "start_url": "./faculty.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#4f46e5"
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
 }

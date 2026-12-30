@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmtw-dept-v1.0.0-p41';
+const CACHE_NAME = 'vmtw-dept-v1.0.0-p42';
 const ASSETS = ['./', './faculty.html', './manifest.json'];
 
 self.addEventListener('install', event => {
