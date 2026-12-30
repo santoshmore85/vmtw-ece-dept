@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>VMTW ECE Student Attendance Portal</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 52%, #fdf2f8 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --green: #15803d; --green-bg: #dcfce7;
+      --amber: #b45309; --amber-bg: #fef3c7;
+      --red: #dc2626; --red-bg: #fee2e2;
+      --blue: #2563eb; --blue-bg: #dbeafe;
+      --input-bg: #ffffff;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-grad: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+        --card-bg: rgba(30, 41, 59, 0.92);
+        --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+        --input-bg: rgba(15, 23, 42, 0.92);
+        --green: #4ade80; --green-bg: rgba(22, 163, 74, 0.22);
+        --amber: #fbbf24; --amber-bg: rgba(217, 119, 6, 0.24);
+        --red: #f87171; --red-bg: rgba(220, 38, 38, 0.28);
+        --blue: #60a5fa; --blue-bg: rgba(37, 99, 235, 0.28);
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-grad); background-attachment: fixed; color: var(--text); min-height: 100vh; padding: 10px 10px 28px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 13px; box-shadow: var(--shadow); margin-bottom: 10px; backdrop-filter: blur(14px); }
+    .hdr { text-align: center; }
+    .hdr h1 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .hdr p { margin: 3px 0 0; font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    label { display: block; font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+    select, input[type="text"], input[type="password"] { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.86rem; outline: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    @media (max-width: 520px) { .grid-2.stack { grid-template-columns: 1fr; } }
+    .btn { padding: 9px 14px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.84rem; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; cursor: pointer; width: 100%; }
+    .btn-outline { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); width: auto; padding: 6px 10px; font-size: 0.76rem; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    .pill-safe { background: var(--green-bg); color: var(--green); }
+    .pill-cond { background: var(--amber-bg); color: var(--amber); }
+    .pill-det { background: var(--red-bg); color: var(--red); }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.74rem; background: var(--input-bg); }
+    th, td { border: 1px solid var(--border); padding: 4px 5px; text-align: center; white-space: nowrap; }
+    th { background: rgba(79, 70, 229, 0.12); font-weight: 700; }
+    td.name-col { text-align: left; white-space: normal; min-width: 120px; font-weight: 600; }
+    .cell-A { background: var(--red-bg); color: var(--red); font-weight: 800; }
+    .cell-OD { background: var(--blue-bg); color: var(--blue); font-weight: 800; }
+    .cell-P { color: var(--green); font-weight: 700; }
+    .cell-MU { background: rgba(124, 58, 237, 0.14); color: #6d28d9; font-weight: 800; }
+    .my-card { border-left: 4px solid var(--primary); background: rgba(79, 70, 229, 0.08); border-radius: 11px; padding: 10px 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card hdr">
+    <h1 id="p-college">VMTW ECE Student Attendance Portal</h1>
+    <p id="p-dept">Loading sections…</p>
+  </div>
+
+  <!-- UNLOCK SECTION CARD -->
+  <div id="unlock-card" class="card" style="max-width:420px; margin:16px auto;">
+    <div style="margin-bottom:9px;">
+      <label>Select Your Section</label>
+      <select id="sel-sec"></select>
+    </div>
+    <div style="margin-bottom:9px;">
+      <label>Section Passcode</label>
+      <input type="password" id="inp-pass" placeholder="Enter 10-character section passcode" autocomplete="off">
+    </div>
+    <label style="display:flex; align-items:center; gap:6px; text-transform:none; font-size:0.78rem; margin-bottom:10px; cursor:pointer;">
+      <input type="checkbox" id="chk-remember" checked style="width:auto;"> Remember passcode on this device
+    </label>
+    <button type="button" class="btn" id="btn-unlock" onclick="unlockSection()">Unlock Section Attendance</button>
+    <div id="unlock-err" style="color:var(--red); font-size:0.8rem; margin-top:8px; text-align:center; font-weight:700;"></div>
+  </div>
+
+  <!-- UNLOCKED SECTION PORTAL -->
+  <div id="portal-body" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <div>
+          <strong id="sec-title" style="font-size:0.98rem;"></strong>
+          <div id="sec-updated" style="font-size:0.72rem; color:var(--muted); font-weight:600;"></div>
+        </div>
+        <button type="button" class="btn-outline" onclick="lockSection()">Switch Section</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="find-roll" placeholder="Find My Roll No. (e.g., 25UP1A0401 or 401)..." oninput="renderMyCard()">
+      </div>
+      <div id="my-roll-card" class="hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="grid-3">
+        <div><label>Subject</label><select id="f-sub" onchange="renderRegister()"></select></div>
+        <div><label>View</label><select id="f-mode" onchange="renderRegister()"><option value="cumulative">Cumulative</option><option value="pa">P / A / OD</option></select></div>
+        <div><label>Search Section</label><input type="text" id="f-q" placeholder="Roll / Name..." oninput="renderRegister()"></div>
+      </div>
+      <div class="table-wrap" id="reg-table"></div>
+      <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:7px;">
+        * = On-Duty (OD) • Updated daily at 5:00 PM • Spot a mistake? Inform your faculty within 48 hours.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let MANIFEST = null;
+let SEC_DATA = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function b64ToU8(b64) {
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+async function decryptPortalJson(enc, passcode) {
+  const encUtf8 = new TextEncoder().encode(String(passcode || ''));
+  const salt = b64ToU8(enc.salt);
+  const iv = b64ToU8(enc.iv);
+  const ct = b64ToU8(enc.ct);
+  const expectedMac = b64ToU8(enc.mac);
+
+  const baseKey = await crypto.subtle.importKey('raw', encUtf8, 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: enc.iter || 10000, hash: 'SHA-256' }, baseKey, 512);
+  const dk = new Uint8Array(bits);
+  const aesKeyBytes = dk.slice(0, 32);
+  const macKeyBytes = dk.slice(32, 64);
+
+  // Verify HMAC-SHA256(iv || ct) before decrypting
+  const macKey = await crypto.subtle.importKey('raw', macKeyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  const macInput = new Uint8Array(iv.length + ct.length);
+  macInput.set(iv, 0); macInput.set(ct, iv.length);
+  const ok = await crypto.subtle.verify('HMAC', macKey, expectedMac, macInput);
+  if (!ok) throw new Error('Incorrect section passcode.');
+
+  const aesKey = await crypto.subtle.importKey('raw', aesKeyBytes, { name: 'AES-CBC' }, false, ['decrypt']);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, ct);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('inp-pass').addEventListener('keyup', e => { if (e.key === 'Enter') unlockSection(); });
+  try {
+    const resp = await fetch('./data/portal-manifest.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Portal data not published yet. Check back after 5:00 PM.');
+    MANIFEST = await resp.json();
+    document.getElementById('p-college').textContent = MANIFEST.collegeName || 'Student Attendance Portal';
+    document.getElementById('p-dept').textContent = `${MANIFEST.deptName || 'ECE'} • AY ${MANIFEST.academicYear || ''}`;
+    const sel = document.getElementById('sel-sec');
+    sel.innerHTML = (MANIFEST.sections || []).map(s => `<option value="${esc(s.slug)}">${esc(s.label)}</option>`).join('');
+    const savedSlug = localStorage.getItem('vmtw_dept_portal_slug');
+    const savedPass = localStorage.getItem('vmtw_dept_portal_pass');
+    if (savedSlug && Array.from(sel.options).some(o => o.value === savedSlug)) {
+      sel.value = savedSlug;
+      if (savedPass) { document.getElementById('inp-pass').value = savedPass; unlockSection(); }
+    }
+  } catch (err) {
+    document.getElementById('unlock-err').textContent = err.message || 'Could not load portal manifest.';
+  }
+});
+
+async function unlockSection() {
+  const slug = document.getElementById('sel-sec').value;
+  const pass = document.getElementById('inp-pass').value.trim();
+  const errEl = document.getElementById('unlock-err');
+  errEl.textContent = '';
+  if (!slug || !pass) { errEl.textContent = 'Select section and enter passcode.'; return; }
+
+  const btn = document.getElementById('btn-unlock');
+  btn.disabled = true; btn.textContent = 'Unlocking…';
+  try {
+    const resp = await fetch(`./data/sec_${encodeURIComponent(slug)}.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Section data not published yet.');
+    const enc = await resp.json();
+    SEC_DATA = await decryptPortalJson(enc, pass);
+
+    if (document.getElementById('chk-remember').checked) {
+      localStorage.setItem('vmtw_dept_portal_slug', slug);
+      localStorage.setItem('vmtw_dept_portal_pass', pass);
+    }
+    document.getElementById('unlock-card').classList.add('hidden');
+    document.getElementById('portal-body').classList.remove('hidden');
+    document.getElementById('sec-title').textContent = SEC_DATA.label;
+    document.getElementById('sec-updated').textContent = `Updated: ${SEC_DATA.generatedAt || '-'}`;
+
+    const subSel = document.getElementById('f-sub');
+    subSel.innerHTML = '<option value="OVERALL">Overall Summary (All Subjects)</option>' +
+      (SEC_DATA.subjects || []).map(s => `<option value="${esc(s.subjectId)}">${esc(s.label)} (${esc(s.category)})</option>`).join('');
+    renderRegister();
+  } catch (err) {
+    errEl.textContent = err.message || 'Incorrect passcode.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Unlock Section Attendance';
+  }
+}
+
+function lockSection() {
+  localStorage.removeItem('vmtw_dept_portal_pass');
+  SEC_DATA = null;
+  document.getElementById('portal-body').classList.add('hidden');
+  document.getElementById('unlock-card').classList.remove('hidden');
+  document.getElementById('inp-pass').value = '';
+}
+
+function renderMyCard() {
+  const q = document.getElementById('find-roll').value.trim().toUpperCase();
+  const box = document.getElementById('my-roll-card');
+  if (!SEC_DATA || q.length < 3) { box.classList.add('hidden'); return; }
+  const st = (SEC_DATA.overall || []).find(s => s.rollNo.endsWith(q) || s.rollNo === q);
+  if (!st) { box.classList.add('hidden'); return; }
+
+  const bandCls = st.pct < SEC_DATA.detentionLimit ? 'pill-det' : (st.pct < SEC_DATA.condonationLimit ? 'pill-cond' : 'pill-safe');
+  const bandTxt = st.pct < SEC_DATA.detentionLimit ? 'Detention Risk' : (st.pct < SEC_DATA.condonationLimit ? 'Condonation' : 'Safe');
+  const subRows = (SEC_DATA.subjects || []).map(sub => {
+    const x = st.subjects && st.subjects[sub.subjectId];
+    return x ? `<span style="margin-right:10px; font-size:0.74rem;"><strong>${esc(sub.label)}:</strong> ${x.pct}% (${x.a}/${x.h})</span>` : '';
+  }).filter(Boolean).join('');
+
+  box.className = 'my-card';
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <div><strong>${esc(st.rollNo)}</strong> • ${esc(st.name)}${st.batch ? ' (' + esc(st.batch) + ')' : ''}</div>
+      <div><span class="pill ${bandCls}">Overall: ${st.pct}% (${st.att}/${st.held}h) • ${bandTxt}</span></div>
+    </div>
+    ${subRows ? `<div style="margin-top:6px; line-height:1.5;">${subRows}</div>` : ''}`;
+}
+
+function renderRegister() {
+  if (!SEC_DATA) return;
+  const subId = document.getElementById('f-sub').value;
+  const mode = document.getElementById('f-mode').value;
+  const q = document.getElementById('f-q').value.trim().toLowerCase();
+  const out = document.getElementById('reg-table');
+
+  if (subId === 'OVERALL') {
+    const rows = (SEC_DATA.overall || []).filter(r => !q || r.rollNo.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+    out.innerHTML = `<table><thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>Att / Held</th><th>OD</th><th>Overall %</th></tr></thead><tbody>` +
+      rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.rollNo)}</td><td class="name-col">${esc(r.name)}</td><td><strong>${r.att}/${r.held}</strong></td><td>${r.od || 0}</td><td><strong>${r.pct}%</strong></td></tr>`).join('') + `</tbody></table>`;
+    return;
+  }
+
+  const reg = (SEC_DATA.registers || {})[subId];
+  if (!reg || (!reg.colMeta.length && !reg.hasMakeupCol)) {
+    out.innerHTML = '<div style="text-align:center; padding:16px; color:var(--muted);">No sessions recorded yet for this subject.</div>';
+    return;
+  }
+  const rows = (reg.rows || []).filter(r => !q || r.rollNo.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+  const dateTh = reg.colMeta.map(c => `<th>${esc(c.d)}</th>`).join('');
+  const perTh = reg.colMeta.map(c => `<th>${esc(c.p)}${c.b && c.b !== 'ALL' ? '<br><small>' + esc(c.b) + '</small>' : ''}</th>`).join('');
+  const seqTh = reg.colMeta.map(c => `<th>${esc(c.s)}</th>`).join('');
+  const muTh = reg.hasMakeupCol ? '<th rowspan="3">MU</th>' : '';
+
+  const body = rows.map(r => {
+    const muCell = reg.hasMakeupCol ? `<td class="${r.mu > 0 ? 'cell-MU' : ''}">${r.mu > 0 ? '+' + r.mu : ''}</td>` : '';
+    const cells = r.cells.map(c => `<td class="cell-${esc(c[1])}">${esc(mode === 'pa' ? c[1] : c[0])}</td>`).join('');
+    return `<tr><td>${r.sl}</td><td>${esc(r.rollNo)}</td><td class="name-col">${esc(r.name)}</td>${cells}${muCell}<td><strong>${r.att}/${r.held}</strong></td><td><strong>${r.pct !== null ? r.pct + '%' : '-'}</strong></td></tr>`;
+  }).join('');
+
+  out.innerHTML = `<table><thead><tr><th rowspan="3">Sl</th><th rowspan="3">Roll No</th><th rowspan="3">Name</th>${dateTh}${muTh}<th rowspan="3">Att</th><th rowspan="3">%</th></tr><tr>${perTh}</tr><tr>${seqTh}</tr></thead><tbody>${body}</tbody></table>`;
+}
+</script>
+</body>
+</html>

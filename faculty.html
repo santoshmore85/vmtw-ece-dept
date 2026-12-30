@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.json">
-  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0 P3)</title>
+  <title>VMTW ECE Dept Attendance (DEPT-v1.0.0)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 52%, #e2e8f0 100%);
@@ -345,6 +345,84 @@
     }
     .per-row-edit { display: grid; grid-template-columns: 64px 1fr 1fr 56px 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
 
+
+    /* Phase 4 & SF-v13 Parity: wowPop, DD/MM/YYYY Overlay, Daily Ring, Register Print & Compact Mobile */
+    .date-wrap { position: relative; display: flex; align-items: center; }
+    .date-wrap input[type="date"] {
+      color: transparent !important; -webkit-text-fill-color: transparent; caret-color: transparent; cursor: pointer;
+    }
+    .date-wrap input[type="date"]::-webkit-datetime-edit,
+    .date-wrap input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    .date-wrap input[type="date"]::-webkit-datetime-edit-text,
+    .date-wrap input[type="date"]::-webkit-datetime-edit-month-field,
+    .date-wrap input[type="date"]::-webkit-datetime-edit-day-field,
+    .date-wrap input[type="date"]::-webkit-datetime-edit-year-field { color: transparent !important; }
+    .date-wrap .date-disp {
+      position: absolute; left: 10px; right: 30px; pointer-events: none;
+      font-size: 0.86rem; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .date-wrap .date-disp.empty { color: var(--muted); font-weight: 500; }
+
+    .period-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 5px 0 9px; }
+    @media (min-width: 640px) { .period-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .period-btn.other-done { border-color: var(--amber); background: var(--amber-bg); }
+    .p-badge.other { left: 3px; background: var(--amber); }
+
+    @keyframes wowPop {
+      0% { transform: scale(.90); filter: brightness(1); }
+      45% { transform: scale(1.07); filter: brightness(1.28); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .popping { animation: wowPop .30s cubic-bezier(.2, .9, .2, 1) !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    /* Daily Summary Ring & Pills */
+    .ds-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 72px; gap: 7px; align-items: center; margin-bottom: 10px; }
+    .ds-mini-stat { border-radius: 11px; padding: 8px 4px; text-align: center; border: 1px solid var(--border); background: var(--input-bg); }
+    .ds-mini-stat .v { font-size: 1.1rem; font-weight: 800; line-height: 1.1; }
+    .ds-mini-stat .k { font-size: 0.62rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .ds-mini-stat.p { background: var(--green-bg); border-color: rgba(22, 163, 74, 0.35); color: var(--green); }
+    .ds-mini-stat.a { background: var(--red-bg); border-color: rgba(220, 38, 38, 0.35); color: var(--red); }
+    .ds-ring { width: 66px; height: 66px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .ds-ring-inner { width: 52px; height: 52px; border-radius: 50%; background: var(--card-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+    .ds-ring-pct { font-size: 0.76rem; font-weight: 800; color: var(--text); }
+    .ds-ring-lbl { font-size: 0.50rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .st-pill-A { display:inline-block; min-width:24px; padding:2px 6px; border-radius:999px; font-size:0.7rem; font-weight:800; background:var(--red); color:#fff; text-align:center; }
+    .st-pill-P { display:inline-block; min-width:24px; padding:2px 6px; border-radius:999px; font-size:0.7rem; font-weight:800; background:var(--green-bg); color:var(--green); text-align:center; }
+    .st-pill-OD { display:inline-block; min-width:24px; padding:2px 6px; border-radius:999px; font-size:0.7rem; font-weight:800; background:var(--blue); color:#fff; text-align:center; }
+    .range-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
+    .rpill { padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.74rem; font-weight: 700; cursor: pointer; text-align: center; }
+    .rpill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Physical Register Print Card */
+    .reg-print-card { background: #fff; color: #111827; padding: 14px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .reg-print-card table { color: #111827; }
+    .reg-print-card th, .reg-print-card td { border: 1px solid #374151; padding: 3px 4px; font-size: 0.71rem; text-align: center; }
+    .reg-print-card th { background: #e0e7ff; color: #1e1b4b; }
+    .cell-A { background: var(--red-bg); color: var(--red); font-weight: 800; }
+    .cell-OD { background: var(--blue-bg); color: var(--blue); font-weight: 800; }
+    .cell-P { color: var(--green); font-weight: 700; }
+    .cell-MU { background: rgba(124, 58, 237, 0.14); color: #6d28d9; font-weight: 800; }
+
+    /* Compact Mobile Spacing */
+    @media (max-width: 520px) {
+      body { padding: 7px 7px 86px; }
+      .app-header { padding: 7px 10px; margin-bottom: 8px; }
+      .glass-card { padding: 11px; margin-bottom: 9px; }
+      select, input[type="text"], input[type="date"], input[type="password"], input[type="email"], input[type="number"] { padding: 8px 9px; font-size: 0.85rem; }
+      .st-card { padding: 7px 3px; }
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .no-print, .app-header, .bottom-nav, .sub-tabs, .sticky-footer, .banner, .toast-wrap { display: none !important; }
+      .container { max-width: 100% !important; }
+      .reg-print-card { border: none !important; padding: 0 !important; box-shadow: none !important; }
+      @page { size: A4 landscape; margin: 10mm; }
+    }
+
   </style>
 </head>
 <body>
@@ -393,7 +471,7 @@
           <div class="brand-sub">
             <span id="hdr-user">Staff</span>
             <span id="hdr-roles"></span>
-            <span style="opacity:0.85;">DEPT-v1.0.0 • P3</span>
+            <span style="opacity:0.85;">DEPT-v1.0.0 • P4</span>
           </div>
         </div>
       </div>
@@ -427,91 +505,161 @@
       </div>
     </div>
 
-    <!-- TAB 1: TAKE ATTENDANCE (Phase 2 Live) -->
+    <!-- TAB 1: FACULTY WORKSPACE (Roll Call | Daily Summary | Physical Register) -->
     <div id="view-take" class="hidden">
-      <div class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">Take Attendance</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadTakeBootstrap(true)">↻ Sync Slots</button>
-        </div>
-        <div id="take-tt-today"></div>
-        <div id="take-sunday-warn" class="banner amber hidden">Heads up: Selected date is a Sunday.</div>
+      <div class="sub-tabs no-print">
+        <button type="button" class="sub-tab active" id="ttab-rc" onclick="switchTakeSub('rc')">✓ Roll Call</button>
+        <button type="button" class="sub-tab" id="ttab-daily" onclick="switchTakeSub('daily')">📅 Daily Summary</button>
+        <button type="button" class="sub-tab" id="ttab-reg" onclick="switchTakeSub('reg')">📋 Physical Register</button>
+      </div>
 
-        <label class="chk-row" style="margin-bottom:8px;">
-          <input type="checkbox" id="chk-proxy-mode" onchange="onProxyModeToggle()"> Taking Proxy / Swap for another faculty
-        </label>
-        <div id="proxy-reason-wrap" class="hidden" style="margin-bottom:9px;">
-          <label>Proxy / Swap Reason (Required)</label>
-          <input type="text" id="inp-proxy-reason" placeholder="e.g., Covering for Mr. X on leave">
-        </div>
-
-        <div style="margin-bottom:9px;">
-          <label>Subject / Lab / CRT</label>
-          <select id="take-subject" onchange="onTakeSubjectChange()"></select>
-        </div>
-        <div class="grid-2 stack-sm">
-          <div>
-            <label>Date</label>
-            <input type="date" id="take-date" onchange="onTakeDateChange()">
+      <!-- SUB-PANE 1A: COMPACT ROLL CALL SETUP -->
+      <div id="tpane-rc">
+        <div class="glass-card">
+          <div class="card-hdr-row" style="margin-bottom:7px;">
+            <div class="section-head" style="margin:0;">Take Attendance</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadTakeBootstrap(true)">↻ Sync</button>
           </div>
-          <div id="take-batch-wrap" class="hidden">
-            <label>Lab Batch</label>
-            <select id="take-batch" onchange="refreshSubmittedPeriodsUI()"></select>
+          <div id="take-tt-today"></div>
+          <div id="take-sunday-warn" class="banner amber hidden">Heads up: Selected date is a Sunday.</div>
+
+          <div style="margin-bottom:7px;">
+            <label>Subject / Lab / CRT</label>
+            <select id="take-subject" onchange="onTakeSubjectChange()"></select>
           </div>
-        </div>
-
-        <label>Select Period(s) <span style="font-weight:500; text-transform:none;">(Tap multiple for Labs / Split Labs; P7 = Extra)</span></label>
-        <div id="take-period-grid" class="period-grid"></div>
-
-        <details style="margin-bottom:11px;">
-          <summary>More Options (Hours, Topic, Edit Existing)</summary>
-          <div style="margin-top:9px;">
-            <div class="grid-2 stack-sm">
-              <div>
-                <label>Counting Hours</label>
-                <select id="take-hours">
-                  <option value="1">1 hr</option>
-                  <option value="2">2 hrs</option>
-                  <option value="3">3 hrs</option>
-                  <option value="4">4 hrs</option>
-                </select>
-              </div>
-              <div>
-                <label>Topic Taught (Optional)</label>
-                <input type="text" id="take-topic" placeholder="e.g., Unit 3 — AM Demodulation">
+          <div class="grid-2" style="margin-bottom:7px;">
+            <div>
+              <label>Date (DD/MM/YYYY)</label>
+              <div class="date-wrap">
+                <input type="date" id="take-date" onchange="syncDateDisp('take-date'); onTakeDateChange()" onclick="openDatePicker(this)">
+                <span class="date-disp" id="disp-take-date"></span>
               </div>
             </div>
-            <label class="chk-row"><input type="checkbox" id="take-allow-edit"> Edit already-submitted attendance</label>
-            <label class="chk-row hidden" id="take-ex-edit-row"><input type="checkbox" id="take-ex-edit"> HOD/Admin Exception Edit (requires reason)</label>
+            <div id="take-batch-wrap" class="hidden">
+              <label>Lab Batch</label>
+              <select id="take-batch" onchange="refreshSubmittedPeriodsUI()"></select>
+            </div>
           </div>
-        </details>
 
-        <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
+          <label>Select Period(s) <span style="font-weight:500; text-transform:none;">(Tap multiple for Labs)</span></label>
+          <div id="take-period-grid" class="period-grid"></div>
+
+          <details style="margin-bottom:9px;">
+            <summary>More Options (Proxy / Hours / Topic / Edit)</summary>
+            <div style="margin-top:8px;">
+              <label class="chk-row" style="margin-bottom:6px;">
+                <input type="checkbox" id="chk-proxy-mode" onchange="onProxyModeToggle()"> Taking Proxy / Swap for another faculty
+              </label>
+              <div id="proxy-reason-wrap" class="hidden" style="margin-bottom:7px;">
+                <label>Proxy / Swap Reason (Required)</label>
+                <input type="text" id="inp-proxy-reason" placeholder="e.g., Covering for Mr. X on leave">
+              </div>
+              <div class="grid-2 stack-sm">
+                <div>
+                  <label>Counting Hours</label>
+                  <select id="take-hours"><option value="1">1 hr</option><option value="2">2 hrs</option><option value="3">3 hrs</option><option value="4">4 hrs</option></select>
+                </div>
+                <div>
+                  <label>Topic Taught (Optional)</label>
+                  <input type="text" id="take-topic" placeholder="e.g., Unit 3 — AM Demodulation">
+                </div>
+              </div>
+              <label class="chk-row"><input type="checkbox" id="take-allow-edit"> Edit already-submitted attendance</label>
+              <label class="chk-row hidden" id="take-ex-edit-row"><input type="checkbox" id="take-ex-edit"> HOD/Admin Exception Edit (requires reason)</label>
+            </div>
+          </details>
+
+          <button type="button" class="btn btn-primary" id="btn-start-rc" onclick="startRollCall()">Select Period(s) to Continue</button>
+        </div>
+
+        <div class="glass-card" style="padding:10px 12px;">
+          <details id="take-weekly-tt-det" style="border:none; padding:0; background:transparent;">
+            <summary style="font-size:0.84rem; color:var(--text);">📅 My Weekly Timetable (Mon–Sat) — Tap to Auto-Fill</summary>
+            <div id="take-weekly-tt-body" class="table-wrap" style="margin-top:8px;"></div>
+          </details>
+        </div>
+
+        <div class="glass-card" style="padding:10px 12px;">
+          <details id="take-recent-det" style="border:none; padding:0; background:transparent;" ontoggle="if(this.open) loadRecentSessionsUI()">
+            <summary style="font-size:0.84rem; color:var(--text);">🕒 My Recent Submissions &amp; Subject Stats</summary>
+            <div style="margin-top:8px; margin-bottom:8px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMySubjectStatsUI()">📊 View My Subject Stats &amp; Topics</button>
+            </div>
+            <div id="take-recent-list"><div style="font-size:0.78rem; color:var(--muted);">Expand to load…</div></div>
+          </details>
+        </div>
       </div>
 
-      <div class="glass-card" id="take-weekly-tt-card">
-        <details id="take-weekly-tt-det">
-          <summary style="font-size:0.86rem; color:var(--text);">📅 My Weekly Timetable (Mon–Sat) — Tap a slot to Auto-Fill</summary>
-          <div id="take-weekly-tt-body" class="table-wrap" style="margin-top:8px;"></div>
-        </details>
+      <!-- SUB-PANE 1B: FACULTY DAILY SUMMARY (SF-v13 Parity) -->
+      <div id="tpane-daily" class="hidden">
+        <div class="glass-card">
+          <div class="section-head">Daily Summary</div>
+          <div class="grid-2 stack-sm">
+            <div>
+              <label>Date (DD/MM/YYYY)</label>
+              <div class="date-wrap">
+                <input type="date" id="fds-date" onchange="syncDateDisp('fds-date')" onclick="openDatePicker(this)">
+                <span class="date-disp" id="disp-fds-date"></span>
+              </div>
+            </div>
+            <div><label>Subject</label><select id="fds-subject" onchange="onFdsSubChange()"></select></div>
+          </div>
+          <div id="fds-batch-wrap" class="hidden" style="margin-bottom:8px;">
+            <label>Lab Batch</label>
+            <select id="fds-batch"></select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="loadFacultyDailySummary()">Load Daily Summary</button>
+        </div>
+        <div id="fds-output" class="glass-card hidden"></div>
       </div>
 
-      <div class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">My Subject Stats &amp; Topics Log</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="openMySubjectStatsUI()">View Stats / Export →</button>
+      <!-- SUB-PANE 1C: PHYSICAL REGISTER (SF-v13 Parity — Cumulative + P/A/OD + Print A4) -->
+      <div id="tpane-reg" class="hidden">
+        <div class="glass-card no-print">
+          <div class="section-head">Physical Register</div>
+          <div class="grid-2 stack-sm">
+            <div><label>Subject</label><select id="freg-subject" onchange="onFregSubChange()"></select></div>
+            <div id="freg-batch-wrap" class="hidden"><label>Lab Batch</label><select id="freg-batch"></select></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>From Date</label>
+              <div class="date-wrap">
+                <input type="date" id="freg-from" onchange="syncDateDisp('freg-from'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
+                <span class="date-disp empty" id="disp-freg-from">DD/MM/YYYY</span>
+              </div>
+            </div>
+            <div>
+              <label>To Date</label>
+              <div class="date-wrap">
+                <input type="date" id="freg-to" onchange="syncDateDisp('freg-to'); setFregPresetUI('custom', true)" onclick="openDatePicker(this)">
+                <span class="date-disp empty" id="disp-freg-to">DD/MM/YYYY</span>
+              </div>
+            </div>
+          </div>
+          <div class="range-pills">
+            <button type="button" class="rpill" id="frpill-month" onclick="setFregPresetUI('month')">This Month</button>
+            <button type="button" class="rpill active" id="frpill-all" onclick="setFregPresetUI('all')">✓ Full Semester</button>
+            <button type="button" class="rpill" id="frpill-custom" onclick="setFregPresetUI('custom')">Custom</button>
+          </div>
+          <div style="margin-bottom:9px;">
+            <label>Register Format</label>
+            <select id="freg-mode">
+              <option value="cumulative">Cumulative (1, 2, 3 / 2, 4, 6)</option>
+              <option value="pa">Simple (P / A / OD)</option>
+            </select>
+          </div>
+          <div class="grid-2" style="margin-bottom:6px;">
+            <button type="button" class="btn btn-primary" onclick="loadPhysicalRegisterUI()">Generate Register</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">Print A4</button>
+          </div>
+          <div id="freg-export-row" class="grid-2 hidden" style="margin-bottom:0;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentRegisterExcel()">📥 Download Excel</button>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="exportCurrentTopicsCsv()">📄 Topics CSV</button>
+          </div>
         </div>
-        <div style="font-size:0.78rem; color:var(--muted);">
-          Check class average, students below 75%, Topics Covered log, and download Excel / Print PDF registers for your assigned subjects.
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="card-hdr-row">
-          <div class="section-head" style="margin:0;">My Recent Submissions</div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadRecentSessionsUI()">↻</button>
-        </div>
-        <div id="take-recent-list"><div style="font-size:0.8rem; color:var(--muted);">Loading recent sessions…</div></div>
+        <div id="freg-output" class="reg-print-card hidden"></div>
+        <div id="freg-topics" class="glass-card hidden no-print"></div>
       </div>
     </div>
 
@@ -916,6 +1064,22 @@
         </div>
 
         <div class="glass-card">
+          <div class="section-head">Student Portal &amp; Disaster Recovery (5 PM Auto)</div>
+          <p style="font-size:0.76rem; color:var(--muted); margin:0 0 9px;">
+            Pushes AES-256 encrypted per-section attendance (zero phone numbers) to GitHub Pages and emails a daily JSON snapshot to your personal Gmail warm-standby clone.
+          </p>
+          <div id="p4-sync-status" style="font-size:0.76rem; margin-bottom:9px; line-height:1.5;"></div>
+          <div class="grid-2 stack-sm" style="margin-bottom:7px;">
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="pushPortalNowUI(false)">Push Portal (Changed)</button>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="pushPortalNowUI(true)">Push All Sections</button>
+          </div>
+          <div class="grid-2 stack-sm" style="margin-bottom:0;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="runBackupEmailNowUI()">Email Backup Now</button>
+            <button type="button" class="btn btn-green btn-sm" style="width:100%;" onclick="install5PmTriggersUI()">Enable 5 PM Auto</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
           <div class="card-hdr-row">
             <div class="section-head" style="margin:0;">Periods &amp; Timings Editor</div>
             <button type="button" class="btn btn-outline btn-sm" onclick="addPeriodRowUI()">+ Add Period</button>
@@ -997,7 +1161,7 @@
 <script>
 /* ==================== CONFIG & STORAGE ISOLATION (vmtw_dept_*) ==================== */
 const CLIENT_VERSION = 'DEPT-v1.0.0';
-const CLIENT_BUILD = 'P3.0';
+const CLIENT_BUILD = 'P4.0';
 const STORE_KEYS = {
   apiUrl: 'vmtw_dept_api_url',
   token: 'vmtw_dept_token',
@@ -1242,15 +1406,28 @@ async function doLogin() {
 }
 
 async function refreshContext(showToastMsg) {
-  setLoading(true);
+  const cachedFull = loadFullCacheLocal();
+  if (cachedFull && cachedFull.ctx && !CTX) {
+    CTX = cachedFull.ctx;
+    TAKE_BOOT = cachedFull.take || null;
+    renderShell(true);
+  } else {
+    setLoading(true);
+  }
   try {
-    CTX = await DeptAPI.call('getSessionContext', []);
+    const full = await DeptAPI.call('getFullBootstrap', []);
+    CTX = full.ctx;
+    TAKE_BOOT = full.take;
+    saveFullCacheLocal(full);
+    saveRosterCacheLocal(full.take);
     setLoading(false);
-    renderShell();
+    renderShell(false);
     checkPhotoCacheVersion();
     if (showToastMsg) showToast('Refreshed!', 'success');
+    if (getOfflineQueue().length && navigator.onLine) syncOfflineQueue(false);
   } catch (err) {
-    handleError(err);
+    setLoading(false);
+    if (!CTX) handleError(err);
   }
 }
 
@@ -1298,7 +1475,7 @@ function getRoleBadgesHtml(u) {
   return parts.join(' ');
 }
 
-function renderShell() {
+function renderShell(isHydrate) {
   const u = CTX.user;
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
@@ -1332,7 +1509,8 @@ function renderShell() {
   } else {
     switchTab('admin');
   }
-  loadTakeBootstrap(false);
+  if (!TAKE_BOOT && !isHydrate) loadTakeBootstrap(false);
+  else if (TAKE_BOOT) renderTakeScreen();
   if (u.forcePinChange) openChangePinModal(true);
 }
 
@@ -1991,6 +2169,11 @@ async function loadAdminSettingsPane() {
   document.getElementById('cfg-gh-token').placeholder = s.hasGithubToken ? `Saved (${s.githubTokenMasked})` : 'github_pat_...';
 
   renderPeriodsEditorUI();
+  const p4St = document.getElementById('p4-sync-status');
+  if (p4St) {
+    const ghUrl = (s.githubOwner && s.githubRepo) ? `https://${s.githubOwner}.github.io/${s.githubRepo}/` : '';
+    p4St.innerHTML = `${ghUrl ? `Student Portal: <a href="${escAttr(ghUrl)}" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700;">${escHtml(ghUrl)}</a><br>` : ''}Last Portal Push: <strong>${escHtml(formatTimestampLocal(s.lastGithubPush))}</strong> • Last Backup: <strong>${escHtml(formatDateDMY(s.lastBackupDate) || 'Never')}</strong>`;
+  }
   const base = window.location.origin + window.location.pathname;
   const onboardUrl = `${base}?api=${encodeURIComponent(DeptAPI.getUrl())}`;
   document.getElementById('onboard-url-box').value = onboardUrl;
@@ -2318,12 +2501,16 @@ async function refreshSubmittedPeriodsUI() {
     }
   });
 
-  if (dt === TAKE_BOOT.today && TAKE_BOOT.todaySubmittedMap) {
-    const entries = TAKE_BOOT.todaySubmittedMap[sub.sectionId + '|' + sub.subjectId] || [];
+  TAKE_STATE.slotOwners = {};
+  if (dt === TAKE_BOOT.today && TAKE_BOOT.todaySectionSlots) {
+    const entries = TAKE_BOOT.todaySectionSlots[sub.sectionId] || [];
     const done = [...queuedP];
     entries.forEach(e => {
       if (e.batch === batch || e.batch === 'ALL' || batch === 'ALL') {
-        expandPeriodClient(e.period).forEach(x => { if (!done.includes(x)) done.push(x); });
+        expandPeriodClient(e.period).forEach(x => {
+          if (!done.includes(x)) done.push(x);
+          if (e.subjectId !== sub.subjectId) TAKE_STATE.slotOwners[x] = `${e.subjectLabel} (${e.markedByName})`;
+        });
       }
     });
     TAKE_STATE.submittedPeriods = done;
@@ -2339,7 +2526,7 @@ async function refreshSubmittedPeriodsUI() {
   try {
     const res = await DeptAPI.call('getSubmittedPeriods', [{ date: dt, sectionId: sub.sectionId, subjectId: sub.subjectId, batch }]);
     TAKE_STATE.submittedPeriods = Array.from(new Set([...(res.expandedDone || []), ...queuedP]));
-    TAKE_STATE.partialBatches = res.partialBatches || {};
+    TAKE_STATE.partialBatches = res.partialBatches || {}; TAKE_STATE.slotOwners = res.slotOwners || {};
     renderTakePeriodGrid();
   } catch (e) {
     TAKE_STATE.submittedPeriods = queuedP;
@@ -2365,9 +2552,10 @@ function renderTakePeriodGrid() {
   document.getElementById('take-period-grid').innerHTML = periods.map(p => {
     const isSel = TAKE_STATE.selectedPeriods.includes(p.id);
     const isDone = TAKE_STATE.submittedPeriods.includes(p.id);
+    const otherOwner = (TAKE_STATE.slotOwners && TAKE_STATE.slotOwners[p.id]) || '';
     const isNow = nowP === p.id;
-    return `<div class="period-btn ${isSel ? 'selected' : ''} ${isDone ? 'done' : ''} ${p.extra ? 'extra-p' : ''}" onclick="toggleTakePeriod('${escAttr(p.id)}')">
-      ${isDone ? '<span class="p-badge done">Done</span>' : ''}${isNow ? '<span class="p-badge now">Now</span>' : ''}
+    return `<div class="period-btn ${isSel ? 'selected' : ''} ${otherOwner ? 'other-done' : (isDone ? 'done' : '')} ${p.extra ? 'extra-p' : ''}" title="${escAttr(otherOwner ? 'Taken by ' + otherOwner : '')}" onclick="toggleTakePeriod('${escAttr(p.id)}')">
+      ${otherOwner ? '<span class="p-badge other">Taken</span>' : (isDone ? '<span class="p-badge done">Done</span>' : '')}${isNow ? '<span class="p-badge now">Now</span>' : ''}
       ${escHtml(p.id)}${p.extra ? ' ★' : ''}<span class="ptime">${escHtml(p.start)}–${escHtml(p.end)}</span>
     </div>`;
   }).join('');
@@ -2465,14 +2653,52 @@ async function startRollCall(overrideParams) {
   };
 
   if (!params.period) { showToast('Select at least one period', 'error'); return; }
+
+  // 0ms Cache-First Roll Call for fresh (non-edit) sessions!
+  const hasCachedRoster = Boolean(TAKE_BOOT && TAKE_BOOT.rosterCache && TAKE_BOOT.rosterCache.length);
+  if (!params.allowEdit && hasCachedRoster) {
+    const reqP = expandPeriodClient(params.period);
+    const hitOther = reqP.find(p => TAKE_STATE.slotOwners && TAKE_STATE.slotOwners[p]);
+    if (hitOther) {
+      openModal('Period Already Marked', `<p style="font-size:0.84rem; margin:0 0 10px;"><strong>${escHtml(hitOther)}</strong> for <strong>${escHtml(params.sectionId)}</strong> on ${escHtml(formatDateDMY(params.date))} is already marked under <strong>${escHtml(TAKE_STATE.slotOwners[hitOther])}</strong>.</p><button type="button" class="btn btn-primary" onclick="closeModal()">OK</button>`);
+      return;
+    }
+    const hitSame = reqP.filter(p => TAKE_STATE.submittedPeriods.includes(p));
+    if (hitSame.length === 0) {
+      loadOfflineRollCall(params, true);
+      // Quietly fetch Copy-Prev in background
+      const firstP = Number((reqP[0] || 'P1').replace('P', '')) || 1;
+      if (navigator.onLine && firstP > 1) {
+        DeptAPI.call('getPrevPeriodStatusesOnly', [params]).then(pr => {
+          if (pr && pr.prevPeriod && TAKE_STATE.params && TAKE_STATE.params.date === params.date && TAKE_STATE.params.period === params.period) {
+            TAKE_STATE.prevPeriod = { period: pr.prevPeriod, statuses: pr.prevStatuses || {} };
+            const prevBtn = document.getElementById('btn-rc-copy-prev');
+            if (prevBtn) { prevBtn.classList.remove('hidden'); prevBtn.textContent = 'Copy ' + pr.prevPeriod; }
+          }
+        }).catch(() => {});
+      }
+      return;
+    }
+  }
+
   if (!navigator.onLine) {
-    loadOfflineRollCall(params);
+    loadOfflineRollCall(params, false);
     return;
   }
 
   setLoading(true);
   try {
     const res = await DeptAPI.call('getRollCallData', [params]);
+    if (res.status === 'collision') {
+      const c = res.collision;
+      openModal('Period Already Marked', `
+        <p style="font-size:0.84rem; margin:0 0 10px;">
+          <strong>${escHtml(c.period)}</strong> for <strong>${escHtml(params.sectionId)}</strong> on ${escHtml(formatDateDMY(c.date))} is already marked under <strong>${escHtml(c.subjectLabel)}</strong> by <strong>${escHtml(c.markedByName)}</strong>.
+        </p>
+        <p style="font-size:0.78rem; color:var(--muted); margin:0 0 12px;">A section cannot have two different subjects in the same period.</p>
+        <button type="button" class="btn btn-primary" onclick="closeModal()">OK</button>`);
+      return;
+    }
     if (res.status === 'duplicate') {
       const ov = res.overlap;
       const isHodOrAdmin = CTX.user.baseRole === 'HOD' || CTX.user.baseRole === 'ADMIN';
@@ -2521,7 +2747,7 @@ async function startRollCall(overrideParams) {
   } finally { setLoading(false); }
 }
 
-function loadOfflineRollCall(params) {
+function loadOfflineRollCall(params, isFastCache) {
   const roster = (TAKE_BOOT && TAKE_BOOT.rosterCache) || [];
   const secStudents = roster.filter(s => s.sectionId === params.sectionId && (!s.effectiveFrom || params.date >= s.effectiveFrom) && (!s.effectiveTo || params.date <= s.effectiveTo));
   if (!secStudents.length) { showToast('No cached students for this section offline.', 'error'); return; }
@@ -2550,7 +2776,7 @@ function loadOfflineRollCall(params) {
 
   openRollCallScreen();
   saveDraftLocal();
-  showToast('Offline mode: loaded cached roster', 'info');
+  if (!isFastCache) showToast('Offline mode: loaded cached roster', 'info');
 }
 
 function openRollCallScreen() {
@@ -2663,6 +2889,11 @@ function renderRollGrid() {
   updateRcCounts();
 }
 
+let DRAFT_DEBOUNCE_ID = null;
+function debouncedSaveDraft() {
+  if (DRAFT_DEBOUNCE_ID) clearTimeout(DRAFT_DEBOUNCE_ID);
+  DRAFT_DEBOUNCE_ID = setTimeout(() => { DRAFT_DEBOUNCE_ID = null; saveDraftLocal(); }, 400);
+}
 function tapRollCard(rollNo) {
   const stu = TAKE_STATE.students.find(s => s.rollNo === rollNo);
   const odInfo = (stu && !stu.isMakeup) ? TAKE_STATE.lockedOdMap[rollNo] : null;
@@ -2674,8 +2905,24 @@ function tapRollCard(rollNo) {
   const next = TAKE_STATE.odMode ? (cur === 'OD' ? 'P' : 'OD') : (cur === 'A' ? 'P' : 'A');
   TAKE_STATE.statuses[rollNo] = next;
   if (navigator.vibrate) navigator.vibrate(14);
-  renderRollGrid();
-  saveDraftLocal();
+
+  if (TAKE_STATE.absOnly && next === 'P') {
+    renderRollGrid();
+  } else {
+    const card = document.querySelector(`.st-card[data-roll="${CSS.escape(rollNo)}"]`);
+    if (card) {
+      card.classList.toggle('absent', next === 'A');
+      card.classList.toggle('od', next === 'OD');
+      const tag = card.querySelector('.st-tag');
+      if (tag) tag.textContent = next === 'OD' ? (odInfo ? ('🔒 ' + odInfo.reason) : 'OD') : (next === 'A' ? 'ABSENT' : 'PRESENT');
+      card.classList.remove('popping');
+      void card.offsetWidth;
+      card.classList.add('popping');
+      setTimeout(() => card.classList.remove('popping'), 320);
+    }
+    updateRcCounts();
+  }
+  debouncedSaveDraft();
 }
 
 function updateRcCounts() {
@@ -2770,8 +3017,8 @@ async function commitAttendanceSave() {
   btn.disabled = true; btn.textContent = 'Submitting…';
   try {
     const res = await DeptAPI.call('saveAttendance', [payload]);
-    if (res.status === 'duplicate') {
-      showToast(res.message || 'Already submitted by another faculty.', 'error');
+    if (res.status === 'collision' || res.status === 'duplicate') {
+      openModal(res.status === 'collision' ? 'Period Collision' : 'Already Submitted', `<p style="font-size:0.84rem; margin:0 0 10px;">${escHtml(res.message || 'Already submitted.')}</p><button type="button" class="btn btn-primary" onclick="closeModal()">OK</button>`);
       return;
     }
     localStorage.removeItem(userKey_('draft'));
@@ -3675,6 +3922,329 @@ async function savePeriodsConfigUI() {
     if (CTX) CTX.periods = res.periods;
     if (TAKE_BOOT) TAKE_BOOT.periods = res.periods;
     showToast('Periods & timings saved!', 'success');
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+
+
+/* ============================================================================
+ *  PHASE 4 & SF-v13 PARITY FRONTEND
+ * ============================================================================ */
+
+let CURRENT_TAKE_SUB = 'rc';
+let FDS_DATA = null;
+let FDS_ACTIVE_IDX = 0;
+let FDS_ABS_ONLY = false;
+let FREG_DATA = null;
+
+function loadFullCacheLocal() {
+  try { return JSON.parse(localStorage.getItem('vmtw_dept_full_boot') || 'null'); } catch (e) { return null; }
+}
+function saveFullCacheLocal(obj) {
+  try { localStorage.setItem('vmtw_dept_full_boot', JSON.stringify(obj)); } catch (e) {}
+}
+
+function openDatePicker(el) {
+  if (el && typeof el.showPicker === 'function') { try { el.showPicker(); } catch (e) {} }
+}
+function syncDateDisp(id) {
+  const inp = document.getElementById(id), disp = document.getElementById('disp-' + id);
+  if (!inp || !disp) return;
+  if (inp.value) { disp.textContent = formatDateDMY(inp.value); disp.classList.remove('empty'); }
+  else { disp.textContent = 'DD/MM/YYYY'; disp.classList.add('empty'); }
+}
+function setDateInp(id, val) {
+  const inp = document.getElementById(id);
+  if (inp) inp.value = val || '';
+  syncDateDisp(id);
+}
+
+/* Android Back-Swipe Handler */
+function pushNav(name) { try { history.pushState({ view: name }, ''); } catch (e) {} }
+window.addEventListener('popstate', () => {
+  if (!document.getElementById('app-modal').classList.contains('hidden')) {
+    if (MODAL_DISMISSABLE) closeModal();
+    return;
+  }
+  if (!document.getElementById('view-confirm').classList.contains('hidden')) { backToRollCall(); return; }
+  if (!document.getElementById('view-rollcall').classList.contains('hidden')) { exitRollCall(); return; }
+});
+
+/* Sync DD/MM/YYYY whenever Take screen renders */
+const _origRenderTakeScreen = renderTakeScreen;
+renderTakeScreen = function() {
+  _origRenderTakeScreen();
+  syncDateDisp('take-date');
+  initFacultyDailyAndRegSelectors();
+};
+
+function switchTakeSub(sub) {
+  CURRENT_TAKE_SUB = sub;
+  ['rc', 'daily', 'reg'].forEach(s => {
+    const b = document.getElementById('ttab-' + s), p = document.getElementById('tpane-' + s);
+    if (b) b.classList.toggle('active', s === sub);
+    if (p) p.classList.toggle('hidden', s !== sub);
+  });
+  if (sub === 'daily' || sub === 'reg') initFacultyDailyAndRegSelectors();
+}
+
+function initFacultyDailyAndRegSelectors() {
+  const subs = (CTX && CTX.visibleSubjects && CTX.visibleSubjects.length) ? CTX.visibleSubjects : ((TAKE_BOOT && TAKE_BOOT.assignedSubjects) || []);
+  const opts = subs.map(s => `<option value="${escAttr(s.subjectId)}">${escHtml(s.label)} — ${escHtml(s.sectionId)}</option>`).join('') || '<option value="">No subjects</option>';
+  ['fds-subject', 'freg-subject'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.options.length) el.innerHTML = opts;
+  });
+  const today = (TAKE_BOOT && TAKE_BOOT.today) || (CTX && CTX.today) || '';
+  if (today && !document.getElementById('fds-date').value) setDateInp('fds-date', today);
+  syncDateDisp('fds-date'); syncDateDisp('freg-from'); syncDateDisp('freg-to');
+  onFdsSubChange(); onFregSubChange();
+}
+
+function onFdsSubChange() {
+  const sid = document.getElementById('fds-subject').value;
+  const sub = ((CTX && CTX.visibleSubjects) || []).find(s => s.subjectId === sid);
+  const w = document.getElementById('fds-batch-wrap'), sel = document.getElementById('fds-batch');
+  if (sub && sub.category === 'Lab') {
+    w.classList.remove('hidden');
+    sel.innerHTML = '<option value="ALL">Full Section</option>' + (sub.batches || ['A1', 'A2']).map(b => `<option value="${escAttr(b)}">Batch ${escHtml(b)}</option>`).join('');
+  } else { w.classList.add('hidden'); sel.innerHTML = '<option value="ALL">Full Section</option>'; }
+}
+
+function onFregSubChange() {
+  const sid = document.getElementById('freg-subject').value;
+  const sub = ((CTX && CTX.visibleSubjects) || []).find(s => s.subjectId === sid);
+  const w = document.getElementById('freg-batch-wrap'), sel = document.getElementById('freg-batch');
+  if (sub && sub.category === 'Lab') {
+    w.classList.remove('hidden');
+    sel.innerHTML = '<option value="ALL">Full Section</option>' + (sub.batches || ['A1', 'A2']).map(b => `<option value="${escAttr(b)}">Batch ${escHtml(b)}</option>`).join('');
+  } else { w.classList.add('hidden'); sel.innerHTML = '<option value="ALL">Full Section</option>'; }
+}
+
+/* ==================== FACULTY DAILY SUMMARY (SF-v13 Parity) ==================== */
+async function loadFacultyDailySummary() {
+  const sid = document.getElementById('fds-subject').value;
+  if (!sid) { showToast('Select a subject first', 'error'); return; }
+  setLoading(true);
+  try {
+    FDS_DATA = await DeptAPI.call('getDailySummaryData', [{
+      date: document.getElementById('fds-date').value,
+      subjectId: sid,
+      batch: document.getElementById('fds-batch').value || 'ALL'
+    }]);
+    FDS_ACTIVE_IDX = 0;
+    document.getElementById('fds-output').classList.remove('hidden');
+    renderFacultyDailySummary();
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderFacultyDailySummary() {
+  const out = document.getElementById('fds-output');
+  if (!FDS_DATA || !FDS_DATA.sessions.length) {
+    out.innerHTML = `<div class="banner amber" style="margin:0;">No attendance marked on ${escHtml(formatDateDMY(FDS_DATA ? FDS_DATA.date : ''))}.</div>`;
+    return;
+  }
+  const idx = Math.min(FDS_ACTIVE_IDX, FDS_DATA.sessions.length - 1);
+  const sess = FDS_DATA.sessions[idx];
+  let pres = 0, abs = 0, od = 0;
+  FDS_DATA.rows.forEach(r => {
+    const c = r.cells[idx];
+    if (c === 'P') pres++; else if (c === 'OD') { pres++; od++; } else if (c === 'A') abs++;
+  });
+  const tot = pres + abs;
+  const pct = tot > 0 ? Math.round((pres / tot) * 1000) / 10 : 0;
+  const ringCol = tot === 0 ? '#64748b' : (pct < FDS_DATA.detentionLimit ? 'var(--red)' : (pct < FDS_DATA.condonationLimit ? 'var(--amber)' : 'var(--green)'));
+
+  const sessChips = FDS_DATA.sessions.length > 1
+    ? `<div class="rc-toolbar">${FDS_DATA.sessions.map((s, i) => `<button type="button" class="chip-toggle ${i === idx ? 'on' : ''}" onclick="FDS_ACTIVE_IDX=${i}; renderFacultyDailySummary();">${escHtml(s.period)}${s.batch !== 'ALL' ? ' (' + escHtml(s.batch) + ')' : ''}</button>`).join('')}</div>` : '';
+
+  const rowsToShow = FDS_ABS_ONLY ? FDS_DATA.rows.filter(r => r.cells[idx] === 'A') : FDS_DATA.rows;
+  const pill = c => c === 'A' ? '<span class="st-pill-A">A</span>' : (c === 'P' ? '<span class="st-pill-P">P</span>' : (c === 'OD' ? '<span class="st-pill-OD">OD</span>' : '-'));
+
+  out.innerHTML = `
+    ${sessChips}
+    <div class="ds-stats-grid">
+      <div class="ds-mini-stat"><div class="v">${tot}</div><div class="k">Total</div></div>
+      <div class="ds-mini-stat p"><div class="v">${pres}</div><div class="k">Present${od ? ' (+' + od + ' OD)' : ''}</div></div>
+      <div class="ds-mini-stat a"><div class="v">${abs}</div><div class="k">Absent</div></div>
+      <div class="ds-ring" style="background:conic-gradient(${ringCol} 0% ${pct}%, rgba(148,163,184,0.22) ${pct}% 100%);">
+        <div class="ds-ring-inner"><span class="ds-ring-pct">${tot ? pct + '%' : '-'}</span><span class="ds-ring-lbl">Att</span></div>
+      </div>
+    </div>
+    <div class="card-hdr-row" style="margin-bottom:8px;">
+      <div style="display:flex; gap:5px;">
+        <button type="button" class="chip-toggle ${FDS_ABS_ONLY ? 'on' : ''}" onclick="FDS_ABS_ONLY=true; renderFacultyDailySummary();">Absentees Only</button>
+        <button type="button" class="chip-toggle ${!FDS_ABS_ONLY ? 'on' : ''}" onclick="FDS_ABS_ONLY=false; renderFacultyDailySummary();">All Students</button>
+      </div>
+      <div style="display:flex; gap:5px;">
+        ${sess.canEdit ? `<button type="button" class="btn btn-outline btn-sm" onclick="editFdsSession(${idx})">Edit</button><button type="button" class="btn btn-red btn-sm" onclick="confirmDeleteSessionTypeModal('${escAttr(sess.sessionKey)}', '${escAttr(FDS_DATA.sectionId)}', '${escAttr(sess.period)}')">Del</button>` : ''}
+      </div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>Roll No</th><th>Name</th><th>${escHtml(sess.period)}</th></tr></thead><tbody>
+      ${rowsToShow.map(r => `<tr><td>${r.sl}</td><td><button type="button" class="link-roll" onclick="openStudentProfileUI('${escAttr(r.rollNo)}')">${escHtml(r.rollNo)}</button></td><td>${escHtml(r.name)}</td><td style="text-align:center;">${pill(r.cells[idx])}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">No absentees (100% Present)</td></tr>'}
+    </tbody></table></div>
+    <div style="margin-top:9px; display:flex; justify-content:space-between; align-items:center;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="copyFdsAbsentees(${idx})">📋 Copy Absentees</button>
+      <span style="font-size:0.72rem; color:var(--muted);">By ${escHtml(sess.markedByName)}</span>
+    </div>`;
+}
+
+function editFdsSession(idx) {
+  const s = FDS_DATA.sessions[idx];
+  startRollCall({
+    date: FDS_DATA.date, sectionId: FDS_DATA.sectionId, subjectId: FDS_DATA.subjectId,
+    subjectLabel: FDS_DATA.subjectLabel, category: FDS_DATA.category, batch: s.batch,
+    period: s.period, hours: s.hours, topic: s.topic, allowEdit: true,
+    isExceptionEdit: Boolean(s.requiresExceptionReason), isProxy: false, proxyReason: ''
+  });
+}
+
+function copyFdsAbsentees(idx) {
+  const s = FDS_DATA.sessions[idx];
+  const abs = FDS_DATA.rows.filter(r => r.cells[idx] === 'A').map(r => r.rollNo.slice(-3));
+  const txt = `*Absentees — ${FDS_DATA.subjectLabel} (${FDS_DATA.sectionId})*\n${formatDateDMY(FDS_DATA.date)} | ${s.period}: ${abs.length ? abs.join(', ') : 'None (100% Present)'}`;
+  copyTextValue(txt, 'Daily absentees copied!');
+}
+
+function confirmDeleteSessionTypeModal(sessionKey, sectionId, periodLbl) {
+  openModal('Delete Attendance Session?', `
+    <p style="font-size:0.84rem; margin:0 0 8px;">This permanently removes saved attendance for <strong>${escHtml(periodLbl)}</strong> and updates the section rollup.</p>
+    <div style="margin-bottom:8px;"><label>Reason (for Audit Log)</label><input type="text" id="del-s-reason" value="Correction"></div>
+    <div style="margin-bottom:10px;"><label>Type DELETE to confirm</label><input type="text" id="del-s-kw" placeholder="DELETE" style="text-transform:uppercase; font-weight:800;"></div>
+    <button type="button" class="btn btn-red" onclick="runTypedSessionDelete('${escAttr(sessionKey)}', '${escAttr(sectionId)}')">Delete Permanently</button>
+  `);
+}
+async function runTypedSessionDelete(sessionKey, sectionId) {
+  if (document.getElementById('del-s-kw').value.trim().toUpperCase() !== 'DELETE') {
+    showToast('Type DELETE to confirm', 'error'); return;
+  }
+  const reason = document.getElementById('del-s-reason').value.trim() || 'Deleted';
+  closeModal();
+  setLoading(true);
+  try {
+    await DeptAPI.call('deleteAttendanceSession', [sessionKey, sectionId, reason]);
+    showToast('Session deleted!', 'success');
+    loadFacultyDailySummary();
+    loadTakeBootstrap(false);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+/* ==================== PHYSICAL REGISTER (SF-v13 Parity) ==================== */
+function setFregPresetUI(type, skipLoad) {
+  const labels = { month: 'This Month', all: 'Full Semester', custom: 'Custom' };
+  ['month', 'all', 'custom'].forEach(t => {
+    const b = document.getElementById('frpill-' + t);
+    if (b) { b.classList.toggle('active', t === type); b.textContent = (t === type ? '✓ ' : '') + labels[t]; }
+  });
+  if (type === 'all') { setDateInp('freg-from', ''); setDateInp('freg-to', ''); }
+  else if (type === 'month') {
+    const now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const f = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setDateInp('freg-from', f(first)); setDateInp('freg-to', f(now));
+  }
+  if (!skipLoad && type !== 'custom') loadPhysicalRegisterUI();
+}
+
+async function loadPhysicalRegisterUI() {
+  const sid = document.getElementById('freg-subject').value;
+  if (!sid) { showToast('Select a subject first', 'error'); return; }
+  setLoading(true);
+  try {
+    FREG_DATA = await DeptAPI.call('getRegisterData', [{
+      subjectId: sid,
+      batch: document.getElementById('freg-batch').value || 'ALL',
+      fromDate: document.getElementById('freg-from').value,
+      toDate: document.getElementById('freg-to').value,
+      mode: document.getElementById('freg-mode').value
+    }]);
+    renderPhysicalRegister(FREG_DATA);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+function renderPhysicalRegister(d) {
+  const out = document.getElementById('freg-output'), tOut = document.getElementById('freg-topics'), expRow = document.getElementById('freg-export-row');
+  out.classList.remove('hidden');
+  if (!d.colMeta.length && !d.hasMakeupCol) {
+    out.innerHTML = '<div style="text-align:center; padding:16px; color:#64748b;">No attendance sessions found for this selection.</div>';
+    tOut.classList.add('hidden'); expRow.classList.add('hidden'); return;
+  }
+  expRow.classList.remove('hidden');
+  const hasMu = Boolean(d.hasMakeupCol);
+  const dateTh = d.colMeta.map(c => `<th>${escHtml(c.shortDate)}</th>`).join('');
+  const perTh = d.colMeta.map(c => `<th>${escHtml(c.period)}${d.batch === 'ALL' && c.batch && c.batch !== 'ALL' ? '<br><small>' + escHtml(c.batch) + '</small>' : ''}</th>`).join('');
+  const seqTh = d.colMeta.map(c => `<th>${escHtml(c.seq)}</th>`).join('');
+  const muTh = hasMu ? '<th rowspan="3" style="background:#ede9fe; color:#5b21b6;">MU</th>' : '';
+
+  const bodyRows = d.rows.map(r => {
+    const muCell = hasMu ? `<td class="${r.muHours > 0 ? 'cell-MU' : ''}">${r.muHours > 0 ? ('+' + r.muHours) : ''}</td>` : '';
+    const pctStr = (r.held === 0 || r.pct === null) ? '-' : (r.pct + '%');
+    return `<tr><td>${r.sl}</td><td>${escHtml(r.rollNo)}</td><td style="text-align:left;">${escHtml(r.name)}</td>${r.cells.map(c => `<td class="cell-${escAttr(c.st)}">${escHtml(c.val)}</td>`).join('')}${muCell}<td><strong>${r.attended}/${r.held}</strong></td><td><strong>${pctStr}</strong></td></tr>`;
+  }).join('');
+  const totCells = d.colTotals.map(t => `<td><strong>${t}</strong></td>`).join('') + (hasMu ? `<td><strong>${d.totalMakeupStudents || 0}</strong></td>` : '');
+
+  out.innerHTML = `
+    <div style="text-align:center; margin-bottom:8px;">
+      <h3 style="margin:0; font-size:0.96rem;">${escHtml(d.collegeName)}</h3>
+      <p style="margin:2px 0; font-size:0.76rem;"><strong>ATTENDANCE REGISTER</strong> — ${escHtml(d.deptName)} (${escHtml(d.academicYear)})</p>
+      <p style="margin:2px 0; font-size:0.76rem;">Subject: <strong>${escHtml(d.subject.label)}</strong> | Section: <strong>${escHtml(d.subject.sectionId)}</strong>${d.batch !== 'ALL' ? ' (' + escHtml(d.batch) + ')' : ''}</p>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th rowspan="3">Sl</th><th rowspan="3">Roll No</th><th rowspan="3">Name</th>${dateTh}${muTh}<th rowspan="3">Att</th><th rowspan="3">%</th></tr><tr>${perTh}</tr><tr>${seqTh}</tr></thead><tbody>${bodyRows}<tr><td colspan="3" style="text-align:left;"><strong>Total Present</strong></td>${totCells}<td colspan="2"></td></tr></tbody></table></div>
+    <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:0.74rem; font-weight:700;"><span>* = On-Duty (OD)${hasMu ? ' | MU = Make-Up' : ''}</span><span>Faculty Sign: ____________</span><span>HOD Sign: ____________</span></div>`;
+
+  const topics = d.colMeta.filter(c => c.topic);
+  if (topics.length) {
+    tOut.classList.remove('hidden');
+    tOut.innerHTML = `<div class="section-head">Topics Covered</div><div class="table-wrap"><table><thead><tr><th>Hrs</th><th>Date</th><th>Period</th><th>Topic</th></tr></thead><tbody>${topics.map(t => `<tr><td>${t.seq}</td><td>${escHtml(formatDateDMY(t.date))}</td><td>${escHtml(t.period)}</td><td>${escHtml(t.topic)}</td></tr>`).join('')}</tbody></table></div>`;
+  } else tOut.classList.add('hidden');
+}
+
+function exportCurrentRegisterExcel() {
+  if (!FREG_DATA) return;
+  const htmlStr = `<html><head><meta charset="utf-8"></head><body>${document.getElementById('freg-output').innerHTML}</body></html>`;
+  const blob = new Blob([htmlStr], { type: 'application/vnd.ms-excel' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Register_${FREG_DATA.subject.sectionId}_${FREG_DATA.subject.label.replace(/\W+/g, '_')}.xls`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast('Excel register downloaded!', 'success');
+}
+
+function exportCurrentTopicsCsv() {
+  if (!FREG_DATA) return;
+  exportTopicsCsvUI(FREG_DATA.subject.subjectId);
+}
+
+/* ==================== PHASE 4 ADMIN ACTIONS (PORTAL PUSH, BACKUP, 5 PM TRIGGER) ==================== */
+async function pushPortalNowUI(forceAll) {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('pushStudentPortalNow', [Boolean(forceAll)]);
+    showToast(`Portal pushed! Sections updated: ${res.pushedSections.length ? res.pushedSections.join(', ') : 'Manifest only'}`, 'success');
+    await refreshContext(false);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function runBackupEmailNowUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('runBackupEmailNow', []);
+    showToast(`Backup saved (${res.sizeKb} KB)${res.emailedTo ? ' & emailed to ' + res.emailedTo : ''}!`, 'success');
+    await refreshContext(false);
+  } catch (err) { handleError(err); }
+  finally { setLoading(false); }
+}
+
+async function install5PmTriggersUI() {
+  setLoading(true);
+  try {
+    const res = await DeptAPI.call('installPrimaryDailyTriggers', []);
+    showToast(res.message || '5 PM trigger installed!', 'success');
   } catch (err) { handleError(err); }
   finally { setLoading(false); }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vmtw-dept-v1.0.0-p3';
+const CACHE_NAME = 'vmtw-dept-v1.0.0-p4';
 const ASSETS = ['./', './faculty.html', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) return;
+  if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || url.includes('/data/')) return;
   event.respondWith(
     fetch(event.request)
       .then(res => {
